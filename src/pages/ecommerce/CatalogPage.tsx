@@ -30,7 +30,7 @@ const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http:/
 
 const resolveImage = (src?: string) => {
     if (!src) return undefined;
-    if (src.startsWith("http")) return src;
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
     return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
 };
 
@@ -189,7 +189,7 @@ const ProductCard = ({ product }: { product: Product }) => {
             <div className="p-4 pt-0">
                 <button
                     onClick={handleAddToCart}
-                    className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors active:scale-98 shadow-xs"
+                    className="w-full flex items-center justify-center gap-1.5 py-2.5 rounded-full bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors active:scale-98 shadow-xs"
                 >
                     <ShoppingCart size={13} />
                     Agregar al carrito
@@ -429,7 +429,7 @@ export function CatalogPage() {
                             <button
                                 type="button"
                                 onClick={() => setSortOpen((v) => !v)}
-                                className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:border-slate-400 transition-colors shadow-2xs"
+                                className="flex items-center gap-2 px-3.5 py-2 bg-white border border-slate-200 rounded-full text-xs font-semibold text-slate-700 hover:border-slate-400 transition-colors shadow-2xs"
                             >
                                 <SlidersHorizontal size={13} className="text-slate-500" />
                                 <span className="hidden sm:inline text-slate-400">Ordenar por:</span>
@@ -463,7 +463,7 @@ export function CatalogPage() {
                         <button
                             type="button"
                             onClick={() => setMobileFilterOpen(true)}
-                            className="lg:hidden flex items-center gap-2 px-3.5 py-2 bg-slate-900 text-white rounded-xl text-xs font-semibold shadow-xs"
+                            className="lg:hidden flex items-center gap-2 px-3.5 py-2 bg-slate-900 text-white rounded-full text-xs font-semibold shadow-xs"
                         >
                             <Filter size={13} />
                             Filtros
@@ -622,7 +622,7 @@ export function CatalogPage() {
                                 <button
                                     type="button"
                                     onClick={handleApplyPriceFilter}
-                                    className="w-full py-1.5 rounded-xl bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-xs font-bold transition-colors mb-2"
+                                    className="w-full py-1.5 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-800 text-xs font-bold transition-colors mb-2"
                                 >
                                     Aplicar rango
                                 </button>
@@ -689,7 +689,7 @@ export function CatalogPage() {
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className="px-5 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-xl hover:bg-slate-800 transition-colors shadow-xs"
+                                    className="px-5 py-2.5 bg-slate-900 text-white text-xs font-bold rounded-full hover:bg-slate-800 transition-colors shadow-xs"
                                 >
                                     Ver todo el catálogo
                                 </button>
@@ -788,14 +788,14 @@ export function CatalogPage() {
                                     clearFilters();
                                     setMobileFilterOpen(false);
                                 }}
-                                className="w-1/2 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-xl"
+                                className="w-1/2 py-2 text-xs font-bold text-slate-600 bg-slate-100 rounded-full"
                             >
                                 Limpiar
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setMobileFilterOpen(false)}
-                                className="w-1/2 py-2 text-xs font-bold text-white bg-slate-900 rounded-xl"
+                                className="w-1/2 py-2 text-xs font-bold text-white bg-slate-900 rounded-full"
                             >
                                 Aplicar
                             </button>

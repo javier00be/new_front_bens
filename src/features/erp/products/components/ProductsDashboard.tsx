@@ -508,18 +508,29 @@ export const ProductsDashboard = () => {
                                 </div>
 
                                 <div className="space-y-1.5">
-                                    <div className="flex items-center gap-1.5">
-                                        <Video className="w-3.5 h-3.5 text-primary" />
-                                        <Label htmlFor="videoUrl" className="text-xs text-slate-600">Video Reel (TikTok / Shorts / MP4 URL)</Label>
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-1.5">
+                                            <Video className="w-3.5 h-3.5 text-primary" />
+                                            <Label htmlFor="videoUrl" className="text-xs text-slate-600">Video Reel (TikTok / Shorts / MP4 URL)</Label>
+                                        </div>
+                                        {videoUrl.includes("tiktok.com") ? (
+                                            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                                ✓ TikTok Detectado
+                                            </span>
+                                        ) : videoUrl.includes("youtube.com") || videoUrl.includes("youtu.be") ? (
+                                            <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+                                                ✓ YouTube Detectado
+                                            </span>
+                                        ) : null}
                                     </div>
                                     <Input
                                         id="videoUrl"
-                                        placeholder="https://... enlace de video o reel"
+                                        placeholder="Ej: https://www.tiktok.com/@usuario/video/12345... o enlace MP4"
                                         value={videoUrl}
                                         onChange={e => setVideoUrl(e.target.value)}
                                     />
                                     <p className="text-[11px] text-slate-400">
-                                        Se mostrará como video interactivo al costado de la Ficha Técnica en la página del producto.
+                                        Compatible con videos de TikTok, YouTube (Shorts) y archivos MP4 directos. Se mostrará en la Ficha Técnica.
                                     </p>
                                 </div>
                             </div>

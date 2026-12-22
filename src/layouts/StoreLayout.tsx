@@ -112,7 +112,7 @@ const CartDrawer = () => {
                         <p className="text-xs text-slate-400">Envío y descuentos se calculan al finalizar.</p>
                         <button
                             onClick={handleCheckout}
-                            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-xl transition-colors text-sm"
+                            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-full transition-colors text-sm"
                         >
                             Finalizar compra
                         </button>
@@ -135,7 +135,7 @@ const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http:/
 
 const resolveImage = (src?: string) => {
     if (!src) return undefined;
-    if (src.startsWith("http")) return src;
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
     return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
 };
 
@@ -466,10 +466,10 @@ const Navbar = () => {
                         <div className="flex items-center gap-1.5">
                             <Link
                                 to="/profile"
-                                className="flex items-center gap-2 px-2.5 py-1.5 rounded-xl border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50 transition-all text-xs font-semibold text-slate-800"
+                                className="flex items-center gap-2 px-2.5 py-1.5 rounded-full border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50 transition-all text-xs font-semibold text-slate-800"
                                 title="Mi Perfil y Direcciones"
                             >
-                                <div className="w-6 h-6 rounded-lg bg-slate-900 text-white flex items-center justify-center text-[11px] font-bold uppercase">
+                                <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center text-[11px] font-bold uppercase">
                                     {user.correo[0]}
                                 </div>
                                 <span className="hidden sm:inline max-w-[100px] truncate">
@@ -487,7 +487,7 @@ const Navbar = () => {
                     ) : (
                         <Link
                             to="/login"
-                            className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl border transition-colors border-slate-200 text-slate-700 hover:bg-slate-50"
+                            className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 transition-colors"
                         >
                             <User className="w-3.5 h-3.5" /> Ingresar
                         </Link>
@@ -551,7 +551,7 @@ const Footer = () => (
         <div className="max-w-7xl mx-auto px-6 py-12">
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
                 <div className="md:col-span-2">
-                    <img src={logo} alt="Bens" className="h-8 w-auto brightness-0 invert mb-4" />
+                    <img src={logo} alt="Bens" className="h-10 w-auto brightness-0 invert mb-4" />
                     <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
                         Moda textil de calidad con propósito. Diseñada para quienes buscan expresar lo que llevan dentro.
                     </p>

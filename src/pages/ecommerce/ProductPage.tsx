@@ -51,7 +51,7 @@ const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http:/
 
 const resolveImage = (src?: string) => {
     if (!src) return undefined;
-    if (src.startsWith("http")) return src;
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
     return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
 };
 
@@ -71,20 +71,128 @@ const aplicarDescuento = (precio: number, p: Product): number => {
     return precio;
 };
 
-const getYoutubeEmbedUrl = (url?: string): string | null => {
+export interface VideoSource {
+    type: "youtube" | "tiktok" | "vimeo" | "video_file";
+    embedUrl?: string;
+    fileUrl?: string;
+    platformName: string;
+    originalUrl: string;
+}
+
+const parseVideoUrl = (rawUrl?: string): VideoSource | null => {
+    if (!rawUrl) return null;
+    const url = rawUrl.trim();
     if (!url) return null;
+
     try {
+        // 1. YouTube (watch, embed, youtu.be, shorts)
         if (url.includes("youtube.com/watch")) {
             const v = new URL(url).searchParams.get("v");
-            return v ? `https://www.youtube.com/embed/${v}?autoplay=1&mute=1&loop=1&playlist=${v}` : null;
+            if (v) {
+                return {
+                    type: "youtube",
+                    embedUrl: `https://www.youtube.com/embed/${v}?autoplay=1&mute=1&loop=1&playlist=${v}`,
+                    platformName: "YouTube",
+                    originalUrl: url,
+                };
+            }
         }
         if (url.includes("youtu.be/")) {
-            const id = url.split("youtu.be/")[1]?.split("?")[0];
-            return id ? `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}` : null;
+            const id = url.split("youtu.be/")[1]?.split("?")[0]?.split("/")[0];
+            if (id) {
+                return {
+                    type: "youtube",
+                    embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}`,
+                    platformName: "YouTube",
+                    originalUrl: url,
+                };
+            }
         }
         if (url.includes("youtube.com/shorts/")) {
-            const id = url.split("youtube.com/shorts/")[1]?.split("?")[0];
-            return id ? `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}` : null;
+            const id = url.split("youtube.com/shorts/")[1]?.split("?")[0]?.split("/")[0];
+            if (id) {
+                return {
+                    type: "youtube",
+                    embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}`,
+                    platformName: "YouTube Shorts",
+                    originalUrl: url,
+                };
+            }
+        }
+        if (url.includes("youtube.com/embed/")) {
+            return {
+                type: "youtube",
+                embedUrl: url,
+                platformName: "YouTube",
+                originalUrl: url,
+            };
+        }
+
+        // 2. TikTok (@user/video/ID, /v/ID, embed, player/v1)
+        if (url.includes("tiktok.com")) {
+            if (url.includes("/player/v1/")) {
+                return {
+                    type: "tiktok",
+                    embedUrl: url,
+                    platformName: "TikTok",
+                    originalUrl: url,
+                };
+            }
+            const match = url.match(/(?:video|v|embed\/v\d+|embed|player\/v1)\/([0-9]+)/i);
+            if (match && match[1]) {
+                const videoId = match[1];
+                return {
+                    type: "tiktok",
+                    embedUrl: `https://www.tiktok.com/player/v1/${videoId}?music_info=1&description=1`,
+                    platformName: "TikTok",
+                    originalUrl: url,
+                };
+            }
+            return {
+                type: "tiktok",
+                platformName: "TikTok",
+                originalUrl: url,
+            };
+        }
+
+        // 3. Vimeo
+        if (url.includes("vimeo.com")) {
+            const match = url.match(/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^\/]*)\/videos\/|video\/|)(\d+)/);
+            if (match && match[2]) {
+                return {
+                    type: "vimeo",
+                    embedUrl: `https://player.vimeo.com/video/${match[2]}?autoplay=1&muted=1&loop=1`,
+                    platformName: "Vimeo",
+                    originalUrl: url,
+                };
+            }
+        }
+
+        // 4. Archivos directos de video (.mp4, .webm, .ogg, .mov, etc.)
+        const clean = url.split("?")[0].toLowerCase();
+        if (
+            clean.endsWith(".mp4") ||
+            clean.endsWith(".webm") ||
+            clean.endsWith(".ogg") ||
+            clean.endsWith(".mov") ||
+            clean.endsWith(".m4v")
+        ) {
+            return {
+                type: "video_file",
+                fileUrl: url,
+                platformName: "Video MP4",
+                originalUrl: url,
+            };
+        }
+
+        // 5. Fallback para enlaces HTTP de medios
+        if (url.startsWith("http://") || url.startsWith("https://")) {
+            return {
+                type: "video_file",
+                fileUrl: url,
+                platformName: "Video",
+                originalUrl: url,
+            };
         }
     } catch {
         return null;
@@ -225,7 +333,7 @@ const RecommendationCard = ({ item, badgeText }: ProductCardProps) => {
                     </div>
                     <button
                         onClick={handleAddToCart}
-                        className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-colors"
+                        className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-colors"
                         title="Agregar al carrito"
                     >
                         <ShoppingCart size={14} />
@@ -264,6 +372,7 @@ export function ProductPage() {
     const [isVideoPlaying, setIsVideoPlaying] = useState(true);
     const [isVideoMuted, setIsVideoMuted] = useState(true);
     const videoRef = useRef<HTMLVideoElement>(null);
+    const videoSource = useMemo(() => parseVideoUrl(product?.videoUrl), [product?.videoUrl]);
 
     const togglePlayVideo = () => {
         if (!videoRef.current) return;
@@ -404,7 +513,7 @@ export function ProductPage() {
                 <span className="text-6xl mb-4">😕</span>
                 <h2 className="text-2xl font-bold text-slate-900 mb-2">Producto no encontrado</h2>
                 <p className="text-slate-500 mb-6">Es posible que haya sido removido o el enlace es incorrecto.</p>
-                <Link to="/catalog" className="px-6 py-3 bg-slate-900 text-white font-semibold rounded-xl text-sm">
+                <Link to="/catalog" className="px-6 py-3 bg-slate-900 text-white font-semibold rounded-full text-sm">
                     Ver catálogo
                 </Link>
             </div>
@@ -576,7 +685,7 @@ export function ProductPage() {
                                         <button
                                             key={t.id}
                                             onClick={() => setSelectedTalla(t.id)}
-                                            className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
+                                            className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
                                                 selectedTalla === t.id
                                                     ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                                                     : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
@@ -621,7 +730,7 @@ export function ProductPage() {
                         <div className="space-y-2">
                             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Cantidad</label>
                             <div className="flex items-center gap-3">
-                                <div className="flex items-center border border-slate-200 rounded-xl bg-white overflow-hidden shadow-xs">
+                                <div className="flex items-center border border-slate-200 rounded-full bg-white overflow-hidden shadow-xs">
                                     <button
                                         onClick={() => setCantidad((c) => Math.max(1, c - 1))}
                                         className="w-10 h-10 flex items-center justify-center hover:bg-slate-50 text-slate-600 transition-colors"
@@ -643,7 +752,7 @@ export function ProductPage() {
                         <div className="flex gap-3 pt-2">
                             <button
                                 onClick={handleAddToCart}
-                                className={`flex-1 flex items-center justify-center gap-2.5 py-3.5 rounded-2xl font-bold text-sm transition-all shadow-md ${
+                                className={`flex-1 flex items-center justify-center gap-2.5 py-3.5 rounded-full font-bold text-sm transition-all shadow-md ${
                                     added ? "bg-emerald-600 text-white" : "bg-slate-900 hover:bg-slate-800 text-white"
                                 }`}
                             >
@@ -659,7 +768,7 @@ export function ProductPage() {
                             </button>
                             <button
                                 onClick={() => product && toggleFavorite(product.id)}
-                                className={`w-14 h-14 rounded-2xl border-2 flex items-center justify-center transition-all hover:scale-105 active:scale-95 ${
+                                className={`w-14 h-14 rounded-full border-2 flex items-center justify-center transition-all hover:scale-105 active:scale-95 ${
                                     wished
                                         ? "border-rose-300 bg-rose-50 text-rose-500 shadow-sm"
                                         : "border-slate-200 text-slate-400 hover:border-rose-300 hover:text-rose-500"
@@ -691,7 +800,7 @@ export function ProductPage() {
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex items-center justify-center gap-2.5 w-full py-3.5 px-5 rounded-2xl bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold text-sm transition-all duration-200 shadow-md hover:shadow-lg hover:shadow-emerald-500/25 active:scale-[0.99]"
+                            className="group flex items-center justify-center gap-2.5 w-full py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold text-sm transition-all duration-200 shadow-md hover:shadow-lg hover:shadow-emerald-500/25 active:scale-[0.99]"
                         >
                             <svg
                                 className="w-5 h-5 fill-current shrink-0 transition-transform group-hover:scale-110"
@@ -834,20 +943,20 @@ export function ProductPage() {
 
                         {/* ── Columna 2: Video Reel / TikTok del Producto (5 cols) ── */}
                         <div className="lg:col-span-5 flex flex-col justify-between">
-                            <div className="relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-xl group aspect-video sm:aspect-[16/10] lg:aspect-[4/3] flex items-center justify-center">
-                                {getYoutubeEmbedUrl(product.videoUrl) ? (
+                            <div className="relative bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-xl group aspect-video sm:aspect-[16/10] lg:aspect-[4/3] min-h-[340px] flex items-center justify-center">
+                                {videoSource?.embedUrl ? (
                                     <iframe
-                                        src={getYoutubeEmbedUrl(product.videoUrl)!}
+                                        src={videoSource.embedUrl}
                                         title={`Reel de Producto - ${product.nombre}`}
-                                        className="w-full h-full border-0"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        className="w-full h-full border-0 rounded-2xl"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                         allowFullScreen
                                     />
-                                ) : product.videoUrl && (product.videoUrl.endsWith(".mp4") || product.videoUrl.endsWith(".webm") || product.videoUrl.startsWith("http")) ? (
+                                ) : videoSource?.fileUrl ? (
                                     <>
                                         <video
                                             ref={videoRef}
-                                            src={product.videoUrl}
+                                            src={videoSource.fileUrl}
                                             className="w-full h-full object-cover"
                                             autoPlay
                                             loop
@@ -935,10 +1044,29 @@ export function ProductPage() {
                                 )}
                             </div>
 
-                            <p className="text-[11px] text-slate-500 text-center mt-2.5 flex items-center justify-center gap-1.5">
-                                <VideoIcon size={13} className="text-slate-400" />
-                                Video reel horizontal para apreciar textura y entalle en movimiento.
-                            </p>
+                            <div className="flex items-center justify-between mt-2.5 px-1 text-[11px] text-slate-500">
+                                <span className="flex items-center gap-1.5">
+                                    <VideoIcon size={13} className="text-slate-400" />
+                                    {videoSource?.type === "tiktok"
+                                        ? "Video Reel de TikTok"
+                                        : videoSource?.type === "youtube"
+                                        ? "Video en YouTube"
+                                        : videoSource?.type === "vimeo"
+                                        ? "Video en Vimeo"
+                                        : "Video reel para apreciar textura y entalle."}
+                                </span>
+                                {videoSource?.originalUrl && (
+                                    <a
+                                        href={videoSource.originalUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1 font-semibold text-slate-700 hover:text-slate-900 hover:underline transition-colors"
+                                    >
+                                        Abrir en {videoSource.platformName}
+                                        <ExternalLink size={11} />
+                                    </a>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1069,7 +1197,7 @@ export function ProductPage() {
                                     <button
                                         type="submit"
                                         disabled={submittingReview || !newComment.trim()}
-                                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-xs rounded-xl transition-all shadow-xs"
+                                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-xs rounded-full transition-all shadow-xs"
                                     >
                                         <Send size={13} />
                                         {submittingReview ? "Publicando..." : "Publicar opinión"}
@@ -1082,7 +1210,7 @@ export function ProductPage() {
                                     </p>
                                     <Link
                                         to={`/login?redirect=/product/${product.id}`}
-                                        className="inline-block text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 px-4 py-2 rounded-xl transition-colors"
+                                        className="inline-block text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 px-4 py-2 rounded-full transition-colors"
                                     >
                                         Iniciar sesión
                                     </Link>
@@ -1283,10 +1411,10 @@ export function ProductPage() {
                         </div>
 
                         {/* Selector de pestañas: Relacionados vs Más vendidos */}
-                        <div className="flex bg-slate-100 p-1 rounded-xl self-start sm:self-auto">
+                        <div className="flex bg-slate-100 p-1 rounded-full self-start sm:self-auto">
                             <button
                                 onClick={() => setRecommendationTab("related")}
-                                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
                                     recommendationTab === "related"
                                         ? "bg-white text-slate-900 shadow-xs"
                                         : "text-slate-500 hover:text-slate-800"
@@ -1301,7 +1429,7 @@ export function ProductPage() {
                             </button>
                             <button
                                 onClick={() => setRecommendationTab("bestsellers")}
-                                className={`flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold transition-all ${
+                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
                                     recommendationTab === "bestsellers"
                                         ? "bg-white text-slate-900 shadow-xs"
                                         : "text-slate-500 hover:text-slate-800"

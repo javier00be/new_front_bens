@@ -16,6 +16,7 @@ import { RecipesDashboard } from "@/features/erp/recipes/components/RecipesDashb
 import { LogisticsDashboard } from "@/features/erp/logistics/components/LogisticsDashboard";
 import { ERPDashboard } from "@/features/erp/dashboard/components/ERPDashboard";
 import { SettingsDashboard } from "@/features/erp/settings/components/SettingsDashboard";
+import { BannersDashboard } from "@/features/erp/banners/components/BannersDashboard";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { RegisterForm } from "@/features/auth/components/RegisterForm";
 import { HomePage } from "@/pages/ecommerce/HomePage";
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
                     // Catálogo
                     { path: "products",  element: <ProductsDashboard /> },
                     { path: "inventory", element: <InventoryDashboard /> },
+                    { path: "banners",   element: <BannersDashboard /> },
 
                     // Clientes y Proveedores
                     { path: "customers", element: <CustomersDashboard /> },

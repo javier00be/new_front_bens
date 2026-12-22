@@ -14,8 +14,13 @@ const ROL_LABEL: Record<string, string> = {
 export const Header = () => {
     const location = useLocation();
     const navigate = useNavigate();
-    const { toggleSidebar } = useSidebar();
+    const { toggleSidebar, toggleMobileSidebar } = useSidebar();
     const { user, logout } = useAuth();
+
+    const handleToggleMenu = () => {
+        toggleSidebar();
+        toggleMobileSidebar();
+    };
 
     const currentRoute = menuItems.find(
         (item) =>
@@ -36,7 +41,7 @@ export const Header = () => {
                 <Button
                     variant="ghost"
                     size="icon"
-                    onClick={toggleSidebar}
+                    onClick={handleToggleMenu}
                     className="text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
                 >
                     <Menu className="w-5 h-5" />

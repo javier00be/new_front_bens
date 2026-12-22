@@ -14,6 +14,8 @@ import {
     Factory,
     BookOpen,
     TrendingUp,
+    LayoutTemplate,
+    X,
 } from "lucide-react";
 import { useSidebar } from "@/contexts/SidebarContext";
 
@@ -22,6 +24,7 @@ export const menuItems = [
     // Catálogo
     { path: "/admin/products",   icon: Package,         label: "Productos",   group: "Catálogo" },
     { path: "/admin/inventory",  icon: PackageSearch,   label: "Inventario",  group: "Catálogo" },
+    { path: "/admin/banners",    icon: LayoutTemplate,  label: "Banners & Inicio", group: "Catálogo" },
     // Ventas
     { path: "/admin/orders",     icon: ClipboardList,   label: "Pedidos",     group: "Ventas"   },
     { path: "/admin/sales",      icon: TrendingUp,      label: "Ventas",      group: "Ventas"   },
@@ -42,7 +45,7 @@ export const menuItems = [
 
 export const Sidebar = () => {
     const location = useLocation();
-    const { isCollapsed } = useSidebar();
+    const { isCollapsed, isMobileOpen, closeMobileSidebar } = useSidebar();
 
     const groups = menuItems.reduce<Record<string, typeof menuItems>>((acc, item) => {
         const g = item.group ?? "__top__";
@@ -61,19 +64,20 @@ export const Sidebar = () => {
             <li key={item.path}>
                 <Link
                     to={item.path}
+                    onClick={closeMobileSidebar}
                     title={isCollapsed ? item.label : ""}
                     className={`flex rounded-xl items-center transition-all duration-200 ${
-                        isCollapsed ? "justify-center px-0 py-3" : "px-4 py-2.5"
+                        isCollapsed ? "lg:justify-center lg:px-0 lg:py-3 px-4 py-2.5" : "px-4 py-2.5"
                     } ${
                         isActive
                             ? "bg-indigo-600 text-white shadow-md shadow-indigo-100"
                             : "text-slate-600 hover:bg-slate-100 hover:text-indigo-600"
                     }`}
                 >
-                    <Icon className={`w-5 h-5 shrink-0 ${isCollapsed ? "" : "mr-3"}`} />
+                    <Icon className={`w-5 h-5 shrink-0 ${isCollapsed ? "lg:mr-0 mr-3" : "mr-3"}`} />
                     <span
                         className={`transition-all duration-300 origin-left text-sm ${
-                            isCollapsed ? "w-0 scale-0 opacity-0" : "w-auto scale-100 opacity-100"
+                            isCollapsed ? "lg:w-0 lg:scale-0 lg:opacity-0 w-auto scale-100 opacity-100" : "w-auto scale-100 opacity-100"
                         }`}
                     >
                         {item.label}
@@ -84,45 +88,69 @@ export const Sidebar = () => {
     };
 
     return (
-        <aside
-            className={`${
-                isCollapsed ? "w-20" : "w-64"
-            } bg-white text-black flex flex-col transition-all duration-300 ease-in-out border-r border-slate-200 shrink-0`}
-        >
-            {/* Logo */}
-            <div className="h-16 flex items-center justify-center overflow-hidden whitespace-nowrap px-4 border-b border-slate-100">
-                {isCollapsed ? (
-                    <span className="font-bold text-indigo-600 text-lg">ERP</span>
-                ) : (
-                    <span className="text-xl font-bold tracking-wider text-slate-800">Bens ERP</span>
-                )}
-            </div>
+        <>
+            {/* Overlay oscuro detrás del drawer en móvil */}
+            {isMobileOpen && (
+                <div
+                    className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+                    onClick={closeMobileSidebar}
+                />
+            )}
 
-            <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
-                {/* Dashboard (top, no group) */}
-                {groups["__top__"] && (
-                    <ul className={`${isCollapsed ? "px-2" : "px-4"} mb-2`}>
-                        {groups["__top__"].map(renderItem)}
-                    </ul>
-                )}
+            <aside
+                className={`fixed inset-y-0 left-0 z-50 w-64 ${
+                    isCollapsed ? "lg:w-20" : "lg:w-64"
+                } bg-white text-black flex flex-col transition-all duration-300 ease-in-out border-r border-slate-200 shrink-0 lg:static lg:z-auto ${
+                    isMobileOpen ? "translate-x-0" : "-translate-x-full"
+                } lg:translate-x-0`}
+            >
+                {/* Logo */}
+                <div className="h-16 flex items-center justify-between lg:justify-center overflow-hidden whitespace-nowrap px-4 border-b border-slate-100">
+                    {isCollapsed ? (
+                        <>
+                            <span className="lg:hidden text-xl font-bold tracking-wider text-slate-800">Bens ERP</span>
+                            <span className="hidden lg:inline font-bold text-indigo-600 text-lg">ERP</span>
+                        </>
+                    ) : (
+                        <span className="text-xl font-bold tracking-wider text-slate-800">Bens ERP</span>
+                    )}
+                    <button
+                        type="button"
+                        onClick={closeMobileSidebar}
+                        className="lg:hidden w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+                    >
+                        <X className="w-4 h-4" />
+                    </button>
+                </div>
 
-                {/* Grupos con separador */}
-                {Object.entries(groups)
-                    .filter(([key]) => key !== "__top__")
-                    .map(([group, items]) => (
-                        <div key={group} className="mt-1">
-                            {!isCollapsed && (
-                                <p className="px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                <nav className="flex-1 py-4 overflow-y-auto overflow-x-hidden">
+                    {/* Dashboard (top, no group) */}
+                    {groups["__top__"] && (
+                        <ul className={`${isCollapsed ? "lg:px-2 px-4" : "px-4"} mb-2`}>
+                            {groups["__top__"].map(renderItem)}
+                        </ul>
+                    )}
+
+                    {/* Grupos con separador */}
+                    {Object.entries(groups)
+                        .filter(([key]) => key !== "__top__")
+                        .map(([group, items]) => (
+                            <div key={group} className="mt-1">
+                                <p
+                                    className={`px-4 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-widest text-slate-400 ${
+                                        isCollapsed ? "lg:hidden" : ""
+                                    }`}
+                                >
                                     {group}
                                 </p>
-                            )}
-                            {isCollapsed && <div className="mx-3 border-t border-slate-100 my-2" />}
-                            <ul className={`${isCollapsed ? "px-2" : "px-4"} space-y-0.5`}>
-                                {items.map(renderItem)}
-                            </ul>
-                        </div>
-                    ))}
-            </nav>
-        </aside>
+                                {isCollapsed && <div className="hidden lg:block mx-3 border-t border-slate-100 my-2" />}
+                                <ul className={`${isCollapsed ? "lg:px-2 px-4" : "px-4"} space-y-0.5`}>
+                                    {items.map(renderItem)}
+                                </ul>
+                            </div>
+                        ))}
+                </nav>
+            </aside>
+        </>
     );
 };

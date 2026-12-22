@@ -11,7 +11,7 @@ const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http:/
 
 const resolveImage = (src?: string) => {
     if (!src) return undefined;
-    if (src.startsWith("http")) return src;
+    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
     return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
 };
 
