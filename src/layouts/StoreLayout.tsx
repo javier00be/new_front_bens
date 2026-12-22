@@ -580,7 +580,7 @@ const Footer = () => (
 // ─── Layout ───────────────────────────────────────────────────────────────────
 
 export const StoreLayout = () => (
-    <div className="min-h-screen flex flex-col">
+    <div className="store min-h-screen flex flex-col">
         <Navbar />
         <CartDrawer />
         <main className="flex-1">

@@ -4,6 +4,11 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    /* Tipografía de la tienda: Archivo, con ancho variable para titulares condensados */
+    --font-brand: "Archivo", ui-sans-serif, system-ui, sans-serif;
+}
+
 @theme inline {
     --radius-sm: calc(var(--radius) - 4px);
     --radius-md: calc(var(--radius) - 2px);
@@ -121,4 +126,34 @@
   body {
     @apply bg-background text-foreground;
     }
+}
+/* ── Tienda: detalles de marca ─────────────────────────────────────────── */
+.store {
+  font-family: var(--font-brand);
+  -webkit-font-smoothing: antialiased;
+}
+.store ::selection {
+  background: #0f172a;
+  color: #fff;
+}
+/* Titulares condensados, como en las etiquetas y banners de la marca */
+.store .display {
+  font-family: var(--font-brand);
+  font-stretch: 75%;
+  font-variation-settings: "wdth" 75;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+}
+/* Foco visible al navegar con teclado */
+.store :where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #0f172a;
+  outline-offset: 2px;
+}
+/* Respeta a quien prefiere menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  .store *, .store *::before, .store *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
