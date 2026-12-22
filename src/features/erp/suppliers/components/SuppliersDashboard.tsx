@@ -5,8 +5,17 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
 import {
-    Truck, TruckIcon, Pencil, Trash2, Mail, Phone, CreditCard,
-    Plus, Building2, Search, X, AlignLeft,
+    Truck,
+    Pencil,
+    Trash2,
+    Mail,
+    Phone,
+    CreditCard,
+    Plus,
+    Building2,
+    Search,
+    X,
+    AlignLeft,
 } from "lucide-react";
 import { useSuppliers } from "../hooks/useSuppliers";
 import type { Supplier, CreateSupplierDto } from "../types/suppliers.type";

@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { Heart, ShoppingCart, Trash2, ArrowRight, Sparkles, ShieldCheck } from "lucide-react";
+import { Heart, ShoppingCart, Trash2, ArrowRight, Sparkles } from "lucide-react";
 import { useFavorites } from "@/contexts/FavoritesContext";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";

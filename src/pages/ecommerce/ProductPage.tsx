@@ -16,17 +16,14 @@ import {
     Sparkles,
     MessageSquare,
     Send,
-    User as UserIcon,
     ArrowRight,
     SlidersHorizontal,
     List,
-    ArrowUpDown,
     Play,
     Pause,
     Volume2,
     VolumeX,
     Video as VideoIcon,
-    FileText,
     ExternalLink,
 } from "lucide-react";
 import {
@@ -37,7 +34,6 @@ import {
 import {
     getReviewsByProduct,
     createProductReview,
-    type ReviewItem,
     type ReviewStats,
 } from "@/features/ecommerce/reviews/services/reviews.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
@@ -152,7 +148,7 @@ const parseVideoUrl = (rawUrl?: string): VideoSource | null => {
 
         // 3. Vimeo
         if (url.includes("vimeo.com")) {
-            const match = url.match(/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^\/]*)\/videos\/|video\/|)(\d+)/);
+            const match = url.match(/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^/]*)\/videos\/|video\/|)(\d+)/);
             if (match && match[2]) {
                 return {
                     type: "vimeo",

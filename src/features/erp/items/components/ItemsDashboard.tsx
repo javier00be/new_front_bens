@@ -1,12 +1,19 @@
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
 import {
-    Package, PackagePlus, Pencil, Trash2,
-    Hash, Tag, Search, X, Layers,
+    Package,
+    PackagePlus,
+    Pencil,
+    Trash2,
+    Hash,
+    Tag,
+    Search,
+    X,
+    Layers,
 } from "lucide-react";
 import { useItems } from "../hooks/useItems";
 import type { Item, CreateItemDto } from "../types/items.type";
