@@ -6,14 +6,9 @@ import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
+import { resolveImage } from "@/lib/image";
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000/api";
 
-const resolveImage = (src?: string) => {
-    if (!src) return undefined;
-    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
-    return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
-};
 
 const getPrecioFinal = (p: Product): number => {
     const precio = Number(p.precio);

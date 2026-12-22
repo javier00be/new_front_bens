@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { Suspense, useState, useEffect, useRef, useMemo } from "react";
 import { Outlet, Link, useNavigate, useLocation } from "react-router-dom";
 import { ShoppingCart, Heart, X, Minus, Plus, Trash2, User, LogOut, Menu, Search, ArrowRight, Tag } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
@@ -6,7 +6,9 @@ import { useFavorites } from "@/contexts/FavoritesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
-import logo from "../assets/images/logos/logoHori.png";
+import logo from "../assets/images/logos/logoHori.webp";
+import { resolveImage } from "@/lib/image";
+import { PageLoader } from "@/components/shared/PageLoader";
 
 // ─── Cart Drawer ───────────────────────────────────────────────────────────────
 
@@ -131,13 +133,7 @@ const CartDrawer = () => {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000/api";
 
-const resolveImage = (src?: string) => {
-    if (!src) return undefined;
-    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
-    return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
-};
 
 const getPrecioFinal = (p: Product): number => {
     const precio = Number(p.precio);
@@ -588,7 +584,9 @@ export const StoreLayout = () => (
         <Navbar />
         <CartDrawer />
         <main className="flex-1">
-            <Outlet />
+            <Suspense fallback={<PageLoader />}>
+                <Outlet />
+            </Suspense>
         </main>
         <Footer />
     </div>

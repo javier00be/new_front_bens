@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "@/features/shared/Sidebar";
 import { Header } from "@/features/shared/Header";
 import { SidebarProvider } from "@/contexts/SidebarContext";
+import { PageLoader } from "@/components/shared/PageLoader";
 
 export const ERPLayout = () => {
     return (
@@ -17,7 +19,9 @@ export const ERPLayout = () => {
 
                     {/* Page Content */}
                     <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto">
-                        <Outlet />
+                        <Suspense fallback={<PageLoader />}>
+                <Outlet />
+            </Suspense>
                     </main>
                 </div>
             </div>

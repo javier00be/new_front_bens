@@ -5,8 +5,8 @@ import * as z from "zod";
 import { Link, useNavigate } from "react-router-dom";
 import { Eye, EyeOff, UserPlus, AlertCircle, CheckCircle2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import logoHori from "@/assets/images/logos/logoHori.png";
-import loginImage from "../assets/login-fashion.jpg";
+import logoHori from "@/assets/images/logos/logoHori.webp";
+import loginImage from "../assets/login-fashion.webp";
 
 // ─── Schema ───────────────────────────────────────────────────────────────────
 
