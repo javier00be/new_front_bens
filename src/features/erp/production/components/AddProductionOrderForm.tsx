@@ -6,9 +6,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import type { CreateOrdenProduccionDto } from "../types/production.type";
 import type { Product } from "@/features/erp/products/types/Products.type";
-import type { SizeResponse } from "@/features/erp/products/types/size.type";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
-import { getSizes } from "@/features/erp/products/services/size.service";
+import { coloresDe, tallasDe } from "@/features/erp/products/variantes";
 
 interface Props {
     onSuccess: (dto: CreateOrdenProduccionDto) => Promise<void>;
@@ -17,7 +16,6 @@ interface Props {
 
 export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
     const [products, setProducts] = useState<Product[]>([]);
-    const [tallas, setTallas] = useState<SizeResponse[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [loadingData, setLoadingData] = useState(true);
 
@@ -28,24 +26,25 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
     const [observaciones, setObservaciones] = useState("");
 
     useEffect(() => {
-        Promise.all([getAllProducts(), getSizes()])
-            .then(([p, t]) => { setProducts(p); setTallas(t); })
+        getAllProducts()
+            .then(setProducts)
             .catch(console.error)
             .finally(() => setLoadingData(false));
     }, []);
 
     const selectedProduct = products.find(p => p.id === productoId);
-    const productColors = selectedProduct?.colores ?? [];
+    const tallas = tallasDe(selectedProduct);
+    const colores = coloresDe(selectedProduct, tallaId);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        if (!productoId || cantidadPlanificada < 1) return;
+        if (!productoId || !tallaId || !colorId || cantidadPlanificada < 1) return;
         setIsSubmitting(true);
         try {
             await onSuccess({
                 productoId,
-                tallaId: tallaId || null,
-                colorId: colorId || null,
+                tallaId,
+                colorId,
                 cantidadPlanificada,
                 observaciones: observaciones || undefined,
             });
@@ -79,25 +78,28 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
 
             <div className="grid grid-cols-3 gap-4">
                 <div>
-                    <Label className="text-xs text-slate-600 mb-1.5 block">Talla (Opcional)</Label>
-                    <Select onValueChange={(v) => setTallaId(v && v !== "none" ? Number(v) : null)}>
+                    <Label className="text-xs text-slate-600 mb-1.5 block">Talla <span className="text-rose-500">*</span></Label>
+                    <Select
+                        value={tallaId ? String(tallaId) : ""}
+                        onValueChange={(v) => { setTallaId(Number(v)); setColorId(null); }}
+                        disabled={tallas.length === 0}
+                    >
                         <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="none">Sin talla</SelectItem>
                             {tallas.map(t => <SelectItem key={t.id} value={String(t.id)}>{t.nombre}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
                 <div>
-                    <Label className="text-xs text-slate-600 mb-1.5 block">Color (Opcional)</Label>
+                    <Label className="text-xs text-slate-600 mb-1.5 block">Color <span className="text-rose-500">*</span></Label>
                     <Select
-                        onValueChange={(v) => setColorId(v && v !== "none" ? Number(v) : null)}
-                        disabled={productColors.length === 0}
+                        value={colorId ? String(colorId) : ""}
+                        onValueChange={(v) => setColorId(Number(v))}
+                        disabled={!tallaId}
                     >
                         <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="none">Sin color</SelectItem>
-                            {productColors.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.nombre}</SelectItem>)}
+                            {colores.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.nombre}</SelectItem>)}
                         </SelectContent>
                     </Select>
                 </div>
@@ -111,6 +113,10 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
                     />
                 </div>
             </div>
+
+            {selectedProduct && tallas.length === 0 && (
+                <p className="text-xs text-rose-500">Este producto no tiene tallas ni colores en Inventario. Regístralos antes de producir.</p>
+            )}
 
             <div>
                 <Label className="text-xs text-slate-600 mb-1.5 block">Observaciones</Label>
@@ -127,7 +133,7 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>Cancelar</Button>
                 <Button
                     type="submit"
-                    disabled={isSubmitting || !productoId}
+                    disabled={isSubmitting || !productoId || !tallaId || !colorId}
                     className="bg-green-600 hover:bg-green-700"
                 >
                     {isSubmitting ? "Guardando..." : "Crear Orden"}

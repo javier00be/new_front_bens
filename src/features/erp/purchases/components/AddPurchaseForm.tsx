@@ -11,6 +11,7 @@ import type { Product } from "@/features/erp/products/types/Products.type";
 import { getSuppliers } from "@/features/erp/suppliers/services/suppliers.service";
 import { getItems } from "@/features/erp/items/services/items.service";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
+import { coloresDe, tallasDe } from "@/features/erp/products/variantes";
 import { sileo } from "sileo";
 
 interface Line {
@@ -84,6 +85,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                 updated.tallaId = "";
                 updated.colorId = "";
             }
+            if (field === "tallaId") updated.colorId = "";
             return updated;
         }));
     };
@@ -102,7 +104,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
         }
         const invalidLines = lines.filter(l => {
             if (tipo === "ARTICULO" && !l.articuloId) return true;
-            if (tipo === "PRODUCTO" && !l.productoId) return true;
+            if (tipo === "PRODUCTO" && (!l.productoId || !l.tallaId || !l.colorId)) return true;
             if (!l.cantidad || parseFloat(l.cantidad) <= 0) return true;
             if (!l.precio   || parseFloat(l.precio)   <= 0) return true;
             return false;
@@ -231,37 +233,40 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                             {/* Talla y Color (solo PRODUCTO) */}
                             {tipo === "PRODUCTO" && line.productoId && (() => {
                                 const prod = products.find(p => String(p.id) === line.productoId);
+                                const tallas = tallasDe(prod);
+                                const colores = coloresDe(prod, Number(line.tallaId));
+                                if (tallas.length === 0) return (
+                                    <p className="text-xs text-rose-500 w-48 self-center">
+                                        Sin tallas ni colores en Inventario. Regístralos antes de comprar.
+                                    </p>
+                                );
                                 return (
                                     <>
-                                        {(prod?.tallas?.length ?? 0) > 0 && (
-                                            <Select value={line.tallaId} onValueChange={v => updateLine(line.key, "tallaId", v)}>
-                                                <SelectTrigger className="h-9 text-sm w-24">
-                                                    <SelectValue placeholder="Talla" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {prod!.tallas!.map(t => (
-                                                        <SelectItem key={t.id} value={String(t.id)}>{t.nombre}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        )}
-                                        {(prod?.colores?.length ?? 0) > 0 && (
-                                            <Select value={line.colorId} onValueChange={v => updateLine(line.key, "colorId", v)}>
-                                                <SelectTrigger className="h-9 text-sm w-24">
-                                                    <SelectValue placeholder="Color" />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {prod!.colores.map(c => (
-                                                        <SelectItem key={c.id} value={String(c.id)}>
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="w-3 h-3 rounded-full border border-slate-200" style={{ backgroundColor: c.nombre }} />
-                                                                {c.nombre}
-                                                            </div>
-                                                        </SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        )}
+                                        <Select value={line.tallaId} onValueChange={v => updateLine(line.key, "tallaId", v)}>
+                                            <SelectTrigger className="h-9 text-sm w-24">
+                                                <SelectValue placeholder="Talla" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {tallas.map(t => (
+                                                    <SelectItem key={t.id} value={String(t.id)}>{t.nombre}</SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+                                        <Select value={line.colorId} disabled={!line.tallaId} onValueChange={v => updateLine(line.key, "colorId", v)}>
+                                            <SelectTrigger className="h-9 text-sm w-24">
+                                                <SelectValue placeholder="Color" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {colores.map(c => (
+                                                    <SelectItem key={c.id} value={String(c.id)}>
+                                                        <div className="flex items-center gap-2">
+                                                            <span className="w-3 h-3 rounded-full border border-slate-200" style={{ backgroundColor: c.nombre }} />
+                                                            {c.nombre}
+                                                        </div>
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
                                     </>
                                 );
                             })()}

@@ -1,10 +1,10 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingCart } from "lucide-react";
 import type { Product } from "@/features/erp/products/types/Products.type";
 import { useCart } from "@/contexts/CartContext";
 import { useFavorites } from "@/contexts/FavoritesContext";
 import { resolveImage } from "@/lib/image";
-import { getPrecioFinal, tieneDescuento } from "@/lib/pricing";
+import { getPrecioFinal, getPrecioVariante, tieneDescuento, varianteConStock } from "@/lib/pricing";
 
 /**
  * Tarjeta de producto de la tienda: foto grande, segunda foto al pasar el mouse
@@ -14,13 +14,24 @@ export const ProductCard = ({ product, showColors = false }: { product: Product;
   const { isFavorite, toggleFavorite } = useFavorites();
   const wished = isFavorite(product.id);
   const { addItem } = useCart();
+  const navigate = useNavigate();
   const precioFinal = getPrecioFinal(product);
   const conDescuento = tieneDescuento(product);
   const pctDescuento = conDescuento && product.tipoDescuento === "PORCENTAJE" ? Number(product.valorDescuento) : null;
   const imagen = resolveImage(product.imagenes?.[0], 600);
   // Segunda foto: se muestra al pasar el mouse, como en las tiendas de moda.
   const imagenAlt = resolveImage(product.imagenes?.[1], 600);
-  const handleAddToCart = (e: React.MouseEvent) => { e.preventDefault(); addItem({ productId: product.id, nombre: product.nombre, precio: precioFinal, imagenUrl: imagen, tallaId: product.tallas?.[0]?.id ?? null, tallaNombre: product.tallas?.[0]?.nombre, colorId: product.colores?.[0]?.id ?? null, colorNombre: product.colores?.[0]?.nombre, cantidad: 1 }); };
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    // Sin stock en ninguna talla: se abre la ficha en vez de agregar algo que no se puede comprar
+    const variante = varianteConStock(product);
+    if (!variante) { navigate(`/product/${product.id}`); return; }
+    addItem({
+      productId: product.id, nombre: product.nombre, precio: getPrecioVariante(product, variante), imagenUrl: imagen,
+      tallaId: variante.tallaId, tallaNombre: variante.talla.nombre,
+      colorId: variante.colorId, colorNombre: variante.color.nombre, cantidad: 1,
+    });
+  };
   return (
     <Link to={`/product/${product.id}`} className="group relative flex flex-col no-underline">
       <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-stone-100">

@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import type { OrdenProduccion, CreateOrdenProduccionDto } from "../types/production.type";
+import { sileo } from "sileo";
+import { mensajeError } from "@/lib/errors";
 import {
     getOrdenesProduccion,
     createOrdenProduccion,
@@ -32,7 +34,7 @@ export const useProduction = () => {
             setOrdenes((prev) => [nueva, ...prev]);
             return nueva;
         } catch (error) {
-            console.error("Error creating production order:", error);
+            sileo.error({ title: "Error", description: mensajeError(error, "No se pudo crear la orden de producción.") });
             return null;
         }
     };
@@ -54,7 +56,7 @@ export const useProduction = () => {
             setOrdenes((prev) => prev.map((o) => (o.id === id ? updated : o)));
             return true;
         } catch (error) {
-            console.error("Error completing production order:", error);
+            sileo.error({ title: "Error", description: mensajeError(error, "No se pudo completar la orden.") });
             return false;
         }
     };

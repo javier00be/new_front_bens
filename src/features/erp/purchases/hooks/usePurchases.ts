@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import type { Purchase, CreatePurchaseDto } from "../types/purchases.type";
+import { sileo } from "sileo";
+import { mensajeError } from "@/lib/errors";
 import { getPurchases, createPurchase, anularPurchase } from "../services/purchases.service";
 
 export const usePurchases = () => {
@@ -25,7 +27,8 @@ export const usePurchases = () => {
             const created = await createPurchase(dto);
             setPurchases(prev => [created, ...prev]);
             return created;
-        } catch {
+        } catch (error) {
+            sileo.error({ title: "Error", description: mensajeError(error, "No se pudo registrar la compra.") });
             return null;
         }
     };
@@ -35,7 +38,8 @@ export const usePurchases = () => {
             const updated = await anularPurchase(id);
             setPurchases(prev => prev.map(p => p.id === id ? updated : p));
             return updated;
-        } catch {
+        } catch (error) {
+            sileo.error({ title: "Error", description: mensajeError(error, "No se pudo anular la compra.") });
             return null;
         }
     };

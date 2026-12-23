@@ -46,8 +46,6 @@ export const ProductionDashboard = () => {
         if (result) {
             sileo.success({ title: "Orden creada", description: `Orden #${result.id} registrada con estado Pendiente.` });
             setIsCreateOpen(false);
-        } else {
-            sileo.error({ title: "Error", description: "No se pudo crear la orden de producción." });
         }
     };
 
@@ -73,8 +71,6 @@ export const ProductionDashboard = () => {
             sileo.success({ title: "Completada", description: `Orden #${completingOrden.id} completada. Stock e inventario actualizados.` });
             setCompletingOrden(null);
             setCantidadProducida("");
-        } else {
-            sileo.error({ title: "Error", description: "No se pudo completar. Verifica que haya suficientes materiales en stock." });
         }
     };
 

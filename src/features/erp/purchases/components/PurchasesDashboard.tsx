@@ -59,8 +59,6 @@ export const PurchasesDashboard = () => {
         if (result) {
             sileo.success({ title: "Compra registrada", description: `Compra #${result.id} guardada correctamente.` });
             setIsModalOpen(false);
-        } else {
-            sileo.error({ title: "Error", description: "No se pudo registrar la compra." });
         }
     };
 
@@ -70,8 +68,6 @@ export const PurchasesDashboard = () => {
         const result = await cancelPurchase(confirmAnular.id);
         if (result) {
             sileo.success({ title: "Compra anulada", description: `Compra #${confirmAnular.id} anulada. El stock fue revertido.` });
-        } else {
-            sileo.error({ title: "Error", description: "No se pudo anular la compra." });
         }
         setIsAnulando(false);
         setConfirmAnular(null);
