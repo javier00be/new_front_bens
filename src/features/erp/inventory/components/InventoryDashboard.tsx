@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { getAllProducts, updateProduct } from "@/features/erp/products/services/products.service";
 import { getInventoryByProduct, updateStock } from "../services/inventory.service";
+import { tallasDe } from "@/features/erp/products/variantes";
 import type { Product } from "@/features/erp/products/types/Products.type";
 import type { InventoryItem } from "../types/inventory.type";
 import { sileo } from "sileo";
@@ -426,9 +427,9 @@ export const InventoryDashboard = () => {
 
     // ── Stats derivadas de productos ────────────────────────────────────────
     const totalProductos = products.length;
-    const conTallas      = products.filter(p => (p.tallas?.length ?? 0) > 0).length;
+    const conTallas      = products.filter(p => tallasDe(p).length > 0).length;
     const conColores     = products.filter(p => (p.colores?.length ?? 0) > 0).length;
-    const sinVariantes   = products.filter(p => (p.tallas?.length ?? 0) === 0 && (p.colores?.length ?? 0) === 0).length;
+    const sinVariantes   = products.filter(p => tallasDe(p).length === 0 && (p.colores?.length ?? 0) === 0).length;
 
     return (
         <div className="space-y-6 pb-8">
@@ -630,16 +631,16 @@ export const InventoryDashboard = () => {
                                                     </span>
                                                 </td>
                                                 <td className="px-5 py-4">
-                                                    {(product.tallas?.length ?? 0) > 0 ? (
+                                                    {tallasDe(product).length > 0 ? (
                                                         <div className="flex flex-wrap gap-1">
-                                                            {product.tallas!.slice(0, 4).map(t => (
+                                                            {tallasDe(product).slice(0, 4).map(t => (
                                                                 <span key={t.id} className="text-[10px] font-bold bg-slate-900 text-white px-2 py-0.5 rounded-md">
                                                                     {t.nombre}
                                                                 </span>
                                                             ))}
-                                                            {product.tallas!.length > 4 && (
+                                                            {tallasDe(product).length > 4 && (
                                                                 <span className="text-[10px] text-slate-400 px-1 py-0.5">
-                                                                    +{product.tallas!.length - 4}
+                                                                    +{tallasDe(product).length - 4}
                                                                 </span>
                                                             )}
                                                         </div>

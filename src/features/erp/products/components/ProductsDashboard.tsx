@@ -16,6 +16,8 @@ import { sileo } from "sileo";
 import { useCategories } from "../hooks/useCategories";
 import { useBrands } from "../hooks/useBrands";
 import { useSizes } from "../hooks/useSizes";
+import { mensajeError } from "@/lib/errors";
+import { tallasDe } from "../variantes";
 import { getProductById, createProduct, updateProduct } from "../services/products.service";
 import type { Product, CreateProductDto } from "../types/Products.type";
 
@@ -48,6 +50,8 @@ export const ProductsDashboard = () => {
     const [selectedColors, setSelectedColors] = useState<string[]>([]);
     const [currentColor, setCurrentColor] = useState("#6366f1");
     const [selectedTallas, setSelectedTallas] = useState<string[]>([]);
+    // Tallas y colores que el producto ya tiene en Inventario: aquí solo se agregan nuevos
+    const [guardados, setGuardados] = useState<string[]>([]);
     const [imagenes, setImagenes]         = useState<(string | null)[]>([null, null, null, null]);
     // Ficha técnica & Multimedia
     const [modelo, setModelo]             = useState("");
@@ -81,7 +85,8 @@ export const ProductsDashboard = () => {
                     setValorDesc(String(p.valorDescuento));
                 }
                 setSelectedColors(p.colores?.map(c => c.nombre) ?? []);
-                setSelectedTallas(p.tallas?.map(t => t.nombre) ?? []);
+                setSelectedTallas(tallasDe(p).map(t => t.nombre));
+                setGuardados([...p.colores.map(c => c.nombre), ...tallasDe(p).map(t => t.nombre)]);
                 const slots: (string | null)[] = [null, null, null, null];
                 (p.imagenes ?? []).slice(0, 4).forEach((url, i) => { slots[i] = url; });
                 setImagenes(slots);
@@ -99,7 +104,7 @@ export const ProductsDashboard = () => {
             }
         };
         load();
-    }, [editProductId]);
+    }, [editProductId, navigate]);
 
     // ── Handlers ──────────────────────────────────────────────────────────────
     const resetForm = () => {
@@ -146,8 +151,20 @@ export const ProductsDashboard = () => {
             setSelectedTallas(prev => [...prev, value]);
     };
 
-    const toggleTalla = (label: string) =>
+    const yaGuardado = (valor: string) => {
+        if (!guardados.includes(valor)) return false;
+        sileo.warning({ title: "Ya está en Inventario", description: "Para quitar una talla o color, elimina la variante desde Inventario." });
+        return true;
+    };
+
+    const toggleTalla = (label: string) => {
+        if (selectedTallas.includes(label) && yaGuardado(label)) return;
         setSelectedTallas(prev => prev.includes(label) ? prev.filter(x => x !== label) : [...prev, label]);
+    };
+
+    const quitarColor = (color: string) => {
+        if (!yaGuardado(color)) setSelectedColors(prev => prev.filter(c => c !== color));
+    };
 
     const addColor = () => {
         if (!selectedColors.includes(currentColor)) setSelectedColors(prev => [...prev, currentColor]);
@@ -200,8 +217,8 @@ export const ProductsDashboard = () => {
                 sileo.success({ title: "Éxito", description: `"${dto.nombre}" creado exitosamente.` });
                 resetForm();
             }
-        } catch {
-            sileo.error({ title: "Error", description: isEdit ? "No se pudo actualizar el producto." : "No se pudo crear el producto." });
+        } catch (error) {
+            sileo.error({ title: "Error", description: mensajeError(error, isEdit ? "No se pudo actualizar el producto." : "No se pudo crear el producto.") });
         } finally {
             setIsSaving(false);
         }
@@ -571,7 +588,7 @@ export const ProductsDashboard = () => {
                                                         <span className="text-xs font-mono">{color.toUpperCase()}</span>
                                                         <button
                                                             type="button"
-                                                            onClick={() => setSelectedColors(prev => prev.filter(c => c !== color))}
+                                                            onClick={() => quitarColor(color)}
                                                             className="text-slate-400 hover:text-red-500"
                                                         >
                                                             <X className="w-2.5 h-2.5" />

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { mensajeError } from "@/lib/errors";
 import { getSizes, createSize } from "../services/size.service";
 
 export interface SizeOption {
@@ -24,9 +25,9 @@ export const useSizes = () => {
                 }));
 
                 setSizes(formatted);
-            } catch (err: any) {
+            } catch (err) {
                 console.error("Error al cargar tallas:", err);
-                setError(err.message || "Error al conectar con la API");
+                setError(mensajeError(err, "Error al conectar con la API"));
             } finally {
                 setIsLoadingSizes(false);
             }

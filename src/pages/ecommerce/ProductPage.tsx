@@ -391,21 +391,11 @@ export function ProductPage() {
     // Modo de visualización: Carrusel horizontal vs Scroll vertical acotado
     const [reviewViewMode, setReviewViewMode] = useState<"carousel" | "scroll">("carousel");
     const reviewsScrollRef = useRef<HTMLDivElement>(null);
-    const [canScrollLeft, setCanScrollLeft] = useState(false);
-    const [canScrollRight, setCanScrollRight] = useState(true);
-
-    const updateScrollButtons = () => {
-        if (!reviewsScrollRef.current) return;
-        const { scrollLeft, scrollWidth, clientWidth } = reviewsScrollRef.current;
-        setCanScrollLeft(scrollLeft > 10);
-        setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
-    };
 
     const handleScrollReviews = (dir: "left" | "right") => {
         if (!reviewsScrollRef.current) return;
         const offset = dir === "left" ? -360 : 360;
         reviewsScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-        setTimeout(updateScrollButtons, 350);
     };
 
     // Desglose de estrellas (5 a 1)
@@ -1284,7 +1274,6 @@ export function ProductPage() {
                                 <div>
                                     <div
                                         ref={reviewsScrollRef}
-                                        onScroll={updateScrollButtons}
                                         className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 pb-3 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-400"
                                     >
                                         {reviewStats.reviews.map((rev) => (

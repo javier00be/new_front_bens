@@ -24,6 +24,7 @@ export const FavoritesPage = () => {
     useEffect(() => {
         // Si el usuario no está autenticado o la lista de favorites en el context viene vacía pero hay favoriteIds
         if (!user && favoriteIds.size > 0) {
+            // eslint-disable-next-line react-hooks/set-state-in-effect -- indicador de carga de esta petición
             setFetchingProducts(true);
             getAllProducts()
                 .then(products => setAllCatalogProducts(products))

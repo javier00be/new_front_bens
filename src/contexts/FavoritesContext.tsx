@@ -98,22 +98,16 @@ export const FavoritesProvider = ({ children }: { children: React.ReactNode }) =
         async (productId: number): Promise<boolean> => {
             if (!user) {
                 // Modo invitado (offline / local)
-                let willBeFav = false;
+                const willBeFav = !favoriteIds.has(productId);
                 setGuestIds((prev) => {
-                    if (prev.includes(productId)) {
-                        willBeFav = false;
-                        return prev.filter((id) => id !== productId);
-                    } else {
-                        willBeFav = true;
-                        return [...prev, productId];
-                    }
+                    const otros = prev.filter((id) => id !== productId);
+                    return willBeFav ? [...otros, productId] : otros;
                 });
                 return willBeFav;
             }
 
             // Modo autenticado: actualización optimista
             const currentlyFav = favoriteIds.has(productId);
-            const willBeFav = !currentlyFav;
 
             // Optimismo
             if (currentlyFav) {

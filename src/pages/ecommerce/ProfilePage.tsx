@@ -133,7 +133,7 @@ export function ProfilePage() {
         loadProfileData();
         loadAddresses();
         loadNotifications();
-    }, [user]);
+    }, [user, navigate]);
 
     // Manejar subida de foto
     const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {

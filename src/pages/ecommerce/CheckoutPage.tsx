@@ -46,6 +46,8 @@ export function CheckoutPage() {
             })
             .catch(() => setError("No se pudieron cargar los métodos de pago."))
             .finally(() => setLoading(false));
+        // Solo al abrir la página: al confirmar, el carrito se vacía y no debe redirigir al catálogo
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
     // Los precios ya incluyen IGV: se muestra cuánto es, pero no se suma otra vez.

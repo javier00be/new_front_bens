@@ -20,4 +20,9 @@ export default defineConfig([
       globals: globals.browser,
     },
   },
+  {
+    // Exportan componentes junto a sus hooks o variantes; solo afecta a la recarga en desarrollo
+    files: ['src/components/ui/**', 'src/contexts/**', 'src/features/shared/Sidebar.tsx'],
+    rules: { 'react-refresh/only-export-components': 'off' },
+  },
 ])

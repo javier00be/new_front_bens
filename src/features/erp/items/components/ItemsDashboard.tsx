@@ -91,7 +91,7 @@ const EditItemModal = ({ item, onSave, onClose }: EditItemModalProps) => {
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
 export const ItemsDashboard = () => {
-    const { items, isLoading, addItem, editItem, removeItem } = useItems();
+    const { items, isLoading, editItem, removeItem } = useItems();
     const [isCreateOpen, setIsCreateOpen]   = useState(false);
     const [editingItem, setEditingItem]     = useState<Item | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<Item | null>(null);

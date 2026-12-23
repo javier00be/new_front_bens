@@ -54,7 +54,7 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
             } else {
                 sileo.error({ title: "Error", description: "Error al crear el artículo" });
             }
-        } catch (error) {
+        } catch {
             sileo.error({ title: "Error", description: "Ocurrió un error inesperado" });
         } finally {
             setIsSubmitting(false);

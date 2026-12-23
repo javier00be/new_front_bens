@@ -5,6 +5,7 @@ import {
     confirmPayment,
     cancelOrder,
 } from "../services/orders.service";
+import { mensajeError } from "@/lib/errors";
 import type { Order, CreateOrderDto } from "../types/orders.type";
 
 export const useOrders = () => {
@@ -18,9 +19,8 @@ export const useOrders = () => {
         try {
             const data = await getOrders();
             setOrders(data);
-        } catch (err: any) {
-            const msg = err?.response?.data?.message || err?.message || "Error al obtener pedidos";
-            const formatted = Array.isArray(msg) ? msg.join(", ") : msg;
+        } catch (err) {
+            const formatted = mensajeError(err, "Error al obtener pedidos");
             setError(formatted);
             console.error("Error fetching orders:", err);
         } finally {
@@ -38,9 +38,8 @@ export const useOrders = () => {
             const newOrder = await createOrder(dto);
             setOrders((prev) => [newOrder, ...prev]);
             return newOrder;
-        } catch (err: any) {
-            const msg = err?.response?.data?.message || err?.message || "Error al crear pedido";
-            const formatted = Array.isArray(msg) ? msg.join(", ") : msg;
+        } catch (err) {
+            const formatted = mensajeError(err, "Error al crear pedido");
             setError(formatted);
             throw new Error(formatted);
         }
@@ -56,9 +55,8 @@ export const useOrders = () => {
             const updated = await confirmPayment(id, medioPagoId, tipoDocumentoId);
             setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
             return updated;
-        } catch (err: any) {
-            const msg = err?.response?.data?.message || err?.message || "Error al confirmar pago";
-            const formatted = Array.isArray(msg) ? msg.join(", ") : msg;
+        } catch (err) {
+            const formatted = mensajeError(err, "Error al confirmar pago");
             setError(formatted);
             throw new Error(formatted);
         }
@@ -70,9 +68,8 @@ export const useOrders = () => {
             const updated = await cancelOrder(id);
             setOrders((prev) => prev.map((o) => (o.id === id ? updated : o)));
             return updated;
-        } catch (err: any) {
-            const msg = err?.response?.data?.message || err?.message || "Error al cancelar pedido";
-            const formatted = Array.isArray(msg) ? msg.join(", ") : msg;
+        } catch (err) {
+            const formatted = mensajeError(err, "Error al cancelar pedido");
             setError(formatted);
             throw new Error(formatted);
         }

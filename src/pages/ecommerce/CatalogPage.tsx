@@ -69,7 +69,6 @@ export function CatalogPage() {
     const discountParam = searchParams.get("ofertas") === "true";
 
     // Estados locales para inputs
-    const [searchInput, setSearchInput]   = useState(qParam);
     const [minPriceInput, setMinPriceInput] = useState(priceMinParam);
     const [maxPriceInput, setMaxPriceInput] = useState(priceMaxParam);
 
@@ -84,10 +83,11 @@ export function CatalogPage() {
     }, []);
 
     useEffect(() => {
-        setSearchInput(qParam);
+        // La URL manda: al volver atrás o limpiar filtros, los campos muestran sus valores
+        // eslint-disable-next-line react-hooks/set-state-in-effect
         setMinPriceInput(priceMinParam);
         setMaxPriceInput(priceMaxParam);
-    }, [qParam, priceMinParam, priceMaxParam]);
+    }, [priceMinParam, priceMaxParam]);
 
     const activeCategory = categories.find((c) => String(c.id) === catParam);
 
@@ -165,11 +165,6 @@ export function CatalogPage() {
         setSearchParams(next);
     };
 
-    const handleSearchSubmit = (e: React.FormEvent) => {
-        e.preventDefault();
-        setParam("q", searchInput.trim());
-    };
-
     const handleApplyPriceFilter = () => {
         const next = new URLSearchParams(searchParams);
         if (minPriceInput.trim()) next.set("minPrice", minPriceInput.trim());
@@ -190,7 +185,6 @@ export function CatalogPage() {
 
     const clearFilters = () => {
         setSearchParams(new URLSearchParams());
-        setSearchInput("");
         setMinPriceInput("");
         setMaxPriceInput("");
     };
@@ -316,7 +310,7 @@ export function CatalogPage() {
                         {qParam && (
                             <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-slate-900 text-white text-xs font-medium rounded-full">
                                 "{qParam}"
-                                <button type="button" onClick={() => { setSearchInput(""); setParam("q", ""); }}>
+                                <button type="button" onClick={() => { setParam("q", ""); }}>
                                     <X size={12} />
                                 </button>
                             </span>

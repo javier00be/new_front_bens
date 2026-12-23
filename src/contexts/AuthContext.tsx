@@ -42,24 +42,19 @@ function decodeToken(token: string): AuthUser | null {
     }
 }
 
+/** Sesión guardada en el navegador; si el token caducó o no es válido, se elimina. */
+function leerSesion(): AuthUser | null {
+    const token = localStorage.getItem("erp_token");
+    if (!token) return null;
+    const decoded = decodeToken(token);
+    if (!decoded) localStorage.removeItem("erp_token");
+    return decoded;
+}
+
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-    const [user, setUser] = useState<AuthUser | null>(null);
-    const [isLoading, setIsLoading] = useState(true);
+    const [user, setUser] = useState<AuthUser | null>(leerSesion);
 
     useEffect(() => {
-        const token = localStorage.getItem("erp_token");
-        if (token) {
-            const decoded = decodeToken(token);
-            if (decoded) {
-                setUser(decoded);
-            } else {
-                // Token expirado o inválido: eliminarlo inmediatamente
-                localStorage.removeItem("erp_token");
-                setUser(null);
-            }
-        }
-        setIsLoading(false);
-
         const handleUnauthorized = () => {
             setUser(null);
         };
@@ -90,7 +85,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, isLoading, login, register, logout }}>
+        <AuthContext.Provider value={{ user, isLoading: false, login, register, logout }}>
             {children}
         </AuthContext.Provider>
     );
