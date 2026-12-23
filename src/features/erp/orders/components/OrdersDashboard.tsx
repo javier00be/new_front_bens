@@ -12,6 +12,7 @@ import { EstadoPedido, type Order, type CreateOrderDto, type MedioPago } from ".
 import { OrderForm } from "./OrderForm";
 import { getMediosPago } from "../services/orders.service";
 import { sileo } from "sileo";
+import { mensajeError } from "@/lib/errors";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -78,7 +79,7 @@ const OrderDetailModal = ({ order, onClose }: { order: Order; onClose: () => voi
             <span className="text-slate-500">Subtotal: <b>S/ {Number(order.subtotal).toFixed(2)}</b></span>
             {Number(order.descuento) > 0 && <span className="text-rose-500">Descuento: −S/ {Number(order.descuento).toFixed(2)}</span>}
             {Number(order.descuentoCupon) > 0 && <span className="text-emerald-600">Cupón: −S/ {Number(order.descuentoCupon).toFixed(2)}</span>}
-            <span className="text-slate-500">IGV (18%): S/ {Number(order.impuesto).toFixed(2)}</span>
+            <span className="text-slate-500">Incluye IGV (18%): S/ {Number(order.impuesto).toFixed(2)}</span>
             <span className="text-base font-bold text-slate-900 mt-1">Total: S/ {Number(order.total).toFixed(2)}</span>
         </div>
 
@@ -152,8 +153,8 @@ export const OrdersDashboard = () => {
             const result = await addOrder(dto);
             sileo.success({ title: "Pedido creado", description: `Pedido #${result.id} registrado correctamente.` });
             setIsCreateOpen(false);
-        } catch (err: any) {
-            sileo.error({ title: "Error", description: err?.message || "No se pudo crear el pedido." });
+        } catch (err) {
+            sileo.error({ title: "Error", description: mensajeError(err, "No se pudo crear el pedido.") });
         }
     };
 
@@ -164,8 +165,8 @@ export const OrdersDashboard = () => {
             const result = await payOrder(payingOrder.id, medioPagoId);
             sileo.success({ title: "Pago confirmado", description: `Pedido #${result.id} marcado como PAGADO. Venta generada.` });
             setPayingOrder(null);
-        } catch (err: any) {
-            sileo.error({ title: "Error", description: err?.message || "No se pudo confirmar el pago." });
+        } catch (err) {
+            sileo.error({ title: "Error", description: mensajeError(err, "No se pudo confirmar el pago.") });
         } finally {
             setActionLoading(false);
         }
@@ -178,8 +179,8 @@ export const OrdersDashboard = () => {
             await cancelOrder(cancelingId);
             sileo.success({ title: "Pedido cancelado", description: `Pedido #${cancelingId} cancelado. Stock devuelto.` });
             setCancelingId(null);
-        } catch (err: any) {
-            sileo.error({ title: "Error", description: err?.message || "No se pudo cancelar el pedido." });
+        } catch (err) {
+            sileo.error({ title: "Error", description: mensajeError(err, "No se pudo cancelar el pedido.") });
         } finally {
             setActionLoading(false);
         }

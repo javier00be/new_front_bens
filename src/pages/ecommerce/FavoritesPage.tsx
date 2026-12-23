@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Heart, ShoppingCart, Trash2, ArrowRight, Sparkles } from "lucide-react";
 import { useFavorites } from "@/contexts/FavoritesContext";
 import { useCart } from "@/contexts/CartContext";
@@ -7,20 +7,14 @@ import { useAuth } from "@/contexts/AuthContext";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
 import { resolveImage } from "@/lib/image";
+import { getPrecioFinal, getPrecioVariante, varianteConStock } from "@/lib/pricing";
 
 
-
-const getPrecioFinal = (p: Product): number => {
-    const precio = Number(p.precio);
-    const descuento = Number(p.valorDescuento);
-    if (p.tipoDescuento === "PORCENTAJE") return precio * (1 - descuento / 100);
-    if (p.tipoDescuento === "VALOR_FIJO") return Math.max(0, precio - descuento);
-    return precio;
-};
 
 export const FavoritesPage = () => {
     const { favorites, favoriteIds, removeFavorite, loading } = useFavorites();
     const { addItem } = useCart();
+    const navigate = useNavigate();
     const { user } = useAuth();
 
     // En caso de invitado o fallback, necesitamos los productos correspondientes a favoriteIds
@@ -44,17 +38,18 @@ export const FavoritesPage = () => {
         : allCatalogProducts.filter(p => favoriteIds.has(p.id));
 
     const handleAddToCart = (product: Product) => {
-        const precioFinal = getPrecioFinal(product);
+        const variante = varianteConStock(product);
+        if (!variante) { navigate(`/product/${product.id}`); return; }
         const imagen = resolveImage(product.imagenes?.[0]);
         addItem({
             productId: product.id,
             nombre: product.nombre,
-            precio: precioFinal,
+            precio: getPrecioVariante(product, variante),
             imagenUrl: imagen,
-            tallaId: product.tallas?.[0]?.id ?? null,
-            tallaNombre: product.tallas?.[0]?.nombre,
-            colorId: product.colores?.[0]?.id ?? null,
-            colorNombre: product.colores?.[0]?.nombre,
+            tallaId: variante.tallaId,
+            tallaNombre: variante.talla.nombre,
+            colorId: variante.colorId,
+            colorNombre: variante.color.nombre,
             cantidad: 1,
         });
     };

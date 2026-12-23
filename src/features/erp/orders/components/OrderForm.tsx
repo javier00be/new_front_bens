@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import type { Product } from "@/features/erp/products/types/Products.type";
 import { getCustomers } from "@/features/erp/customers/services/customers.service";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { getMediosPago, getTiposComprobante } from "../services/orders.service";
+import { aplicarDescuento, igvIncluido, round2 } from "@/lib/pricing";
 
 interface OrderDetailForm {
     productoId: number;
@@ -38,7 +39,6 @@ interface OrderFormProps {
     onCancel: () => void;
 }
 
-const IGV_RATE = 0.18;
 const fmt = (n: number) => `S/ ${n.toFixed(2)}`;
 
 const SectionTitle = ({ icon: Icon, label }: { icon: React.ElementType; label: string }) => (
@@ -165,24 +165,28 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
         }));
     };
 
-    const calcLine = useCallback((d: OrderDetailForm) => {
-        const base = d.cantidad * d.precioUnitario;
-        const desc = base * (d.descuentoLinea / 100);
-        const neto = base - desc;
-        const igv = neto * IGV_RATE;
-        return { base, desc, neto, igv, total: neto + igv };
-    }, []);
+    // Precio con el descuento manual de la línea: es el que se envía al backend.
+    const precioLinea = (d: OrderDetailForm) => round2(Number(d.precioUnitario) * (1 - Number(d.descuentoLinea) / 100));
+
+    // Mismo cálculo que el backend: descuento del producto (salvo que se quite) e IGV ya incluido.
+    const calcLine = (d: OrderDetailForm) => {
+        const product = products.find(p => p.id === d.productoId);
+        const unitario = product && !d.omitirDescuento ? aplicarDescuento(precioLinea(d), product) : precioLinea(d);
+        const neto = round2(unitario * Number(d.cantidad));
+        return { neto, desc: round2(Number(d.cantidad) * Number(d.precioUnitario) - neto) };
+    };
 
     const totals = detalles.reduce(
         (acc, d) => {
             const c = calcLine(d);
-            return { subtotal: acc.subtotal + c.neto, impuesto: acc.impuesto + c.igv, descuento: acc.descuento + c.desc, total: acc.total + c.total };
+            return { descuento: acc.descuento + c.desc, total: acc.total + c.neto };
         },
-        { subtotal: 0, impuesto: 0, descuento: 0, total: 0 }
+        { descuento: 0, total: 0 }
     );
+    const faltaVariante = detalles.some(d => d.tallaId === null || d.colorId === null);
 
     const onSubmit = async (values: OrderFormValues) => {
-        if (detalles.length === 0) return;
+        if (detalles.length === 0 || faltaVariante) return;
 
         setIsSubmitting(true);
         try {
@@ -198,7 +202,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                     ...(d.tallaId   != null && { tallaId: d.tallaId }),
                     ...(d.colorId   != null && { colorId: d.colorId }),
                     cantidad:        Number(d.cantidad),
-                    precioUnitario:  Number(d.precioUnitario),
+                    precioUnitario:  precioLinea(d),
                     omitirDescuento: d.omitirDescuento,
                 })),
             };
@@ -402,24 +406,17 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
             {detalles.length > 0 && (
                 <div className="bg-linear-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border border-indigo-100">
                     <div className="space-y-1.5 text-sm">
-                        <div className="flex justify-between text-slate-600">
-                            <span>Subtotal (sin IGV)</span>
-                            <span className="tabular-nums font-medium">{fmt(totals.subtotal)}</span>
-                        </div>
                         {totals.descuento > 0 && (
                             <div className="flex justify-between text-emerald-600">
                                 <span>Descuento</span>
                                 <span className="tabular-nums">− {fmt(totals.descuento)}</span>
                             </div>
                         )}
-                        <div className="flex justify-between text-slate-600">
-                            <span>IGV (18%)</span>
-                            <span className="tabular-nums">{fmt(totals.impuesto)}</span>
-                        </div>
                         <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-indigo-100">
                             <span>Total</span>
                             <span className="text-indigo-700 tabular-nums">{fmt(totals.total)}</span>
                         </div>
+                        <p className="text-xs text-slate-500 text-right">Incluye IGV (18%): {fmt(igvIncluido(totals.total))}</p>
                     </div>
                 </div>
             )}
@@ -430,12 +427,14 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                 <Textarea placeholder="Notas adicionales sobre el pedido..." className="text-sm resize-none" rows={2} {...register("observaciones")} />
             </div>
 
+            {faltaVariante && <p className="text-xs text-rose-500 text-right">Elige la talla y el color de cada producto.</p>}
+
             {/* ACCIONES */}
             <div className="flex justify-end gap-3 pt-2 border-t border-slate-100">
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting} className="h-9 px-5 text-sm">
                     Cancelar
                 </Button>
-                <Button type="submit" disabled={isSubmitting || detalles.length === 0} className="h-9 px-6 text-sm bg-indigo-600 hover:bg-indigo-700">
+                <Button type="submit" disabled={isSubmitting || detalles.length === 0 || faltaVariante} className="h-9 px-6 text-sm bg-indigo-600 hover:bg-indigo-700">
                     {isSubmitting ? (
                         <span className="flex items-center gap-2">
                             <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

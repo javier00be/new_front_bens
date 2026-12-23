@@ -20,6 +20,7 @@ const RecipesDashboard = lazy(() => import("@/features/erp/recipes/components/Re
 const LogisticsDashboard = lazy(() => import("@/features/erp/logistics/components/LogisticsDashboard").then((m) => ({ default: m.LogisticsDashboard })));
 const ERPDashboard = lazy(() => import("@/features/erp/dashboard/components/ERPDashboard").then((m) => ({ default: m.ERPDashboard })));
 const SettingsDashboard = lazy(() => import("@/features/erp/settings/components/SettingsDashboard").then((m) => ({ default: m.SettingsDashboard })));
+const CouponsDashboard = lazy(() => import("@/features/erp/coupons/components/CouponsDashboard").then((m) => ({ default: m.CouponsDashboard })));
 const BannersDashboard = lazy(() => import("@/features/erp/banners/components/BannersDashboard").then((m) => ({ default: m.BannersDashboard })));
 const LoginForm = lazy(() => import("@/features/auth/components/LoginForm").then((m) => ({ default: m.LoginForm })));
 const RegisterForm = lazy(() => import("@/features/auth/components/RegisterForm").then((m) => ({ default: m.RegisterForm })));
@@ -62,7 +63,7 @@ const router = createBrowserRouter([
                     { index: true, element: <ERPDashboard /> },
 
                     // Usuarios
-                    { path: "users", element: <UsersDashboard /> },
+                    { element: <ProtectedRoute soloAdmin />, children: [{ path: "users", element: <UsersDashboard /> }] },
 
                     // Catálogo
                     { path: "products",  element: <ProductsDashboard /> },
@@ -77,6 +78,7 @@ const router = createBrowserRouter([
                     { path: "orders",  element: <OrdersDashboard /> },
                     { path: "sales",   element: <SalesDashboard /> },
                     { path: "logistics", element: <LogisticsDashboard /> },
+                    { path: "coupons", element: <CouponsDashboard /> },
 
                     // Compras y Materias Primas
                     { path: "purchases", element: <PurchasesDashboard /> },

@@ -1,5 +1,7 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
+import { aplicarDescuento, getPrecioVariante, varianteConStock } from "@/lib/pricing";
+import { mensajeError } from "@/lib/errors";
 import {
     ShoppingCart,
     Heart,
@@ -53,13 +55,6 @@ const isLight = (hex: string): boolean => {
     const g = parseInt(c.slice(2, 4), 16);
     const b = parseInt(c.slice(4, 6), 16);
     return (r * 299 + g * 587 + b * 114) / 1000 > 128;
-};
-
-const aplicarDescuento = (precio: number, p: Product): number => {
-    const descuento = Number(p.valorDescuento);
-    if (p.tipoDescuento === "PORCENTAJE") return precio * (1 - descuento / 100);
-    if (p.tipoDescuento === "VALOR_FIJO") return Math.max(0, precio - descuento);
-    return precio;
 };
 
 export interface VideoSource {
@@ -236,6 +231,7 @@ interface ProductCardProps {
 const RecommendationCard = ({ item, badgeText }: ProductCardProps) => {
     const { isFavorite, toggleFavorite } = useFavorites();
     const { addItem } = useCart();
+    const navigate = useNavigate();
     const wished = isFavorite(item.id);
 
     const precioFinal = aplicarDescuento(Number(item.precio), item);
@@ -245,15 +241,17 @@ const RecommendationCard = ({ item, badgeText }: ProductCardProps) => {
 
     const handleAddToCart = (e: React.MouseEvent) => {
         e.preventDefault();
+        const variante = varianteConStock(item);
+        if (!variante) { navigate(`/product/${item.id}`); return; }
         addItem({
             productId: item.id,
             nombre: item.nombre,
-            precio: precioFinal,
+            precio: getPrecioVariante(item, variante),
             imagenUrl: imagen,
-            tallaId: item.tallas?.[0]?.id ?? null,
-            tallaNombre: item.tallas?.[0]?.nombre,
-            colorId: item.colores?.[0]?.id ?? null,
-            colorNombre: item.colores?.[0]?.nombre,
+            tallaId: variante.tallaId,
+            tallaNombre: variante.talla.nombre,
+            colorId: variante.colorId,
+            colorNombre: variante.color.nombre,
             cantidad: 1,
         });
     };
@@ -553,9 +551,9 @@ export function ProductPage() {
             // Recargar reseñas
             const stats = await getReviewsByProduct(product.id);
             setReviewStats(stats);
-        } catch (err: any) {
+        } catch (err) {
             console.error("Error al enviar reseña:", err);
-            setReviewMessage("No se pudo publicar tu reseña. Por favor intenta de nuevo.");
+            setReviewMessage(mensajeError(err, "No se pudo publicar tu reseña. Por favor intenta de nuevo."));
             setTimeout(() => setReviewMessage(null), 4000);
         } finally {
             setSubmittingReview(false);

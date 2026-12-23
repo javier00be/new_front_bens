@@ -1,7 +1,12 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 
-export const ProtectedRoute = () => {
+interface ProtectedRouteProps {
+    /** Restringe la ruta a administradores (además del acceso general al ERP). */
+    soloAdmin?: boolean;
+}
+
+export const ProtectedRoute = ({ soloAdmin = false }: ProtectedRouteProps) => {
     const { user, isLoading } = useAuth();
 
     if (isLoading) {
@@ -19,6 +24,8 @@ export const ProtectedRoute = () => {
 
     // Clientes no tienen acceso al panel ERP
     if (user.rol === "CLIENTE") return <Navigate to="/" replace />;
+
+    if (soloAdmin && user.rol !== "ADMINISTRADOR") return <Navigate to="/admin" replace />;
 
     return <Outlet />;
 };

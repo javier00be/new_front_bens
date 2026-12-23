@@ -1,13 +1,15 @@
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import { ShoppingCart, MapPin, CreditCard, FileText, ChevronRight, Check, AlertCircle } from "lucide-react";
+import { ShoppingCart, MapPin, CreditCard, FileText, ChevronRight, Check, AlertCircle, Tag, X } from "lucide-react";
 import { useCart } from "@/contexts/CartContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { createOrder } from "@/features/erp/orders/services/orders.service";
 import { getMediosPago, getTiposComprobante } from "@/features/erp/orders/services/orders.service";
+import { validarCupon } from "@/features/erp/coupons/services/coupons.service";
+import { calcularDescuentoCupon, type CuponValidado } from "@/features/erp/coupons/types/Coupon.type";
+import { mensajeError } from "@/lib/errors";
+import { igvIncluido, round2 } from "@/lib/pricing";
 import type { MedioPago, TipoComprobante } from "@/features/erp/orders/types/orders.type";
-
-const IGV_RATE = 0.18;
 
 export function CheckoutPage() {
     const { items, total, clearCart } = useCart();
@@ -19,7 +21,12 @@ export function CheckoutPage() {
     const [loading,        setLoading]        = useState(true);
     const [submitting,     setSubmitting]      = useState(false);
     const [error,          setError]           = useState<string | null>(null);
-    const [success,        setSuccess]         = useState(false);
+    const [totalPedido,    setTotalPedido]     = useState<number | null>(null);
+
+    const [codigoCupon,    setCodigoCupon]    = useState("");
+    const [cupon,          setCupon]          = useState<CuponValidado | null>(null);
+    const [validando,      setValidando]      = useState(false);
+    const [errorCupon,     setErrorCupon]     = useState<string | null>(null);
 
     const [direccion,      setDireccion]      = useState("");
     const [observaciones,  setObservaciones]  = useState("");
@@ -41,9 +48,24 @@ export function CheckoutPage() {
             .finally(() => setLoading(false));
     }, []);
 
-    const subtotal    = total;
-    const impuesto    = subtotal * IGV_RATE;
-    const totalFinal  = subtotal + impuesto;
+    // Los precios ya incluyen IGV: se muestra cuánto es, pero no se suma otra vez.
+    const subtotal       = round2(total);
+    const descuentoCupon = cupon ? calcularDescuentoCupon(cupon, subtotal) : 0;
+    const totalFinal     = round2(subtotal - descuentoCupon);
+
+    const aplicarCupon = async () => {
+        if (!codigoCupon.trim()) return;
+        setValidando(true);
+        setErrorCupon(null);
+        try {
+            setCupon(await validarCupon(codigoCupon.trim()));
+            setCodigoCupon("");
+        } catch (err) {
+            setErrorCupon(mensajeError(err, "No se pudo validar el cupón."));
+        } finally {
+            setValidando(false);
+        }
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -58,7 +80,7 @@ export function CheckoutPage() {
         setSubmitting(true);
 
         try {
-            await createOrder({
+            const pedido = await createOrder({
                 clienteId:        user.clienteId,
                 usuarioId:        user.id,
                 medioPagoId,
@@ -66,32 +88,33 @@ export function CheckoutPage() {
                 direccionEnvio:   direccion.trim(),
                 observaciones:    observaciones.trim() || undefined,
                 origen:           "ECOMMERCE",
+                cuponCodigo:      cupon?.codigo,
                 detalles: items.map(item => ({
                     productoId: item.productId,
-                    tallaId:    item.tallaId   ?? 0,
-                    colorId:    item.colorId   ?? 0,
+                    tallaId:    item.tallaId   ?? undefined,
+                    colorId:    item.colorId   ?? undefined,
                     cantidad:   item.cantidad,
                 })),
             });
 
             clearCart();
-            setSuccess(true);
-        } catch (err: any) {
-            const msg = err?.response?.data?.message;
-            setError(Array.isArray(msg) ? msg.join(", ") : (msg ?? "Ocurrió un error al procesar tu pedido."));
+            setTotalPedido(Number(pedido.total));
+        } catch (err) {
+            setError(mensajeError(err, "Ocurrió un error al procesar tu pedido."));
         } finally {
             setSubmitting(false);
         }
     };
 
     // ── Success screen ────────────────────────────────────────────────────────
-    if (success) return (
+    if (totalPedido !== null) return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center pt-20 px-6">
             <div className="bg-white rounded-3xl shadow-lg p-10 max-w-md w-full text-center space-y-5">
                 <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
                     <Check className="w-8 h-8 text-emerald-600" />
                 </div>
                 <h2 className="text-2xl font-black text-slate-900">¡Pedido recibido!</h2>
+                <p className="text-lg font-bold text-slate-900">Total: S/ {totalPedido.toFixed(2)}</p>
                 <p className="text-slate-500 text-sm leading-relaxed">
                     Hemos registrado tu pedido correctamente. Te contactaremos para confirmar la entrega.
                 </p>
@@ -245,20 +268,57 @@ export function CheckoutPage() {
                                     ))}
                                 </div>
 
+                                {/* Cupón */}
+                                <div className="border-t border-slate-100 pt-4 mb-4">
+                                    {cupon ? (
+                                        <div className="flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2">
+                                            <span className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                                                <Tag className="w-3.5 h-3.5" /> {cupon.codigo}
+                                            </span>
+                                            <button type="button" onClick={() => setCupon(null)} aria-label="Quitar cupón" className="text-emerald-700 hover:text-emerald-900">
+                                                <X className="w-4 h-4" />
+                                            </button>
+                                        </div>
+                                    ) : (
+                                        <div className="flex gap-2">
+                                            <input
+                                                value={codigoCupon}
+                                                onChange={e => { setCodigoCupon(e.target.value.toUpperCase()); setErrorCupon(null); }}
+                                                onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); aplicarCupon(); } }}
+                                                placeholder="Código de cupón"
+                                                aria-label="Código de cupón"
+                                                className="flex-1 min-w-0 text-sm border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-slate-900 text-slate-800 placeholder-slate-400"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={aplicarCupon}
+                                                disabled={validando || !codigoCupon.trim()}
+                                                className="px-4 rounded-xl border border-slate-900 text-sm font-semibold text-slate-900 hover:bg-slate-50 disabled:opacity-40 transition-colors"
+                                            >
+                                                {validando ? "..." : "Aplicar"}
+                                            </button>
+                                        </div>
+                                    )}
+                                    {errorCupon && <p role="alert" className="mt-2 text-xs text-rose-600">{errorCupon}</p>}
+                                </div>
+
                                 {/* Totals */}
                                 <div className="border-t border-slate-100 pt-4 space-y-2">
                                     <div className="flex justify-between text-sm text-slate-600">
                                         <span>Subtotal</span>
                                         <span>S/ {subtotal.toFixed(2)}</span>
                                     </div>
-                                    <div className="flex justify-between text-sm text-slate-600">
-                                        <span>IGV (18%)</span>
-                                        <span>S/ {impuesto.toFixed(2)}</span>
-                                    </div>
+                                    {cupon && (
+                                        <div className="flex justify-between text-sm text-emerald-600">
+                                            <span>Cupón</span>
+                                            <span>− S/ {descuentoCupon.toFixed(2)}</span>
+                                        </div>
+                                    )}
                                     <div className="flex justify-between font-black text-slate-900 text-base pt-1">
                                         <span>Total</span>
                                         <span>S/ {totalFinal.toFixed(2)}</span>
                                     </div>
+                                    <p className="text-[11px] text-slate-400 text-right">Incluye IGV (18%): S/ {igvIncluido(totalFinal).toFixed(2)}</p>
                                 </div>
 
                                 {/* Error */}

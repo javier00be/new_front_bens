@@ -15,8 +15,10 @@ import {
     BookOpen,
     TrendingUp,
     LayoutTemplate,
+    Tag,
     X,
 } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useSidebar } from "@/contexts/SidebarContext";
 
 export const menuItems = [
@@ -29,6 +31,7 @@ export const menuItems = [
     { path: "/admin/orders",     icon: ClipboardList,   label: "Pedidos",     group: "Ventas"   },
     { path: "/admin/sales",      icon: TrendingUp,      label: "Ventas",      group: "Ventas"   },
     { path: "/admin/logistics",  icon: Truck,           label: "Logística",   group: "Ventas"   },
+    { path: "/admin/coupons",    icon: Tag,             label: "Cupones",     group: "Ventas"   },
     // Compras
     { path: "/admin/purchases",  icon: ShoppingBag,     label: "Compras",     group: "Compras"  },
     { path: "/admin/suppliers",  icon: UserCircle,      label: "Proveedores", group: "Compras"  },
@@ -47,7 +50,11 @@ export const Sidebar = () => {
     const location = useLocation();
     const { isCollapsed, isMobileOpen, closeMobileSidebar } = useSidebar();
 
-    const groups = menuItems.reduce<Record<string, typeof menuItems>>((acc, item) => {
+    const { user } = useAuth();
+
+    // La gestión de usuarios es solo para administradores (el backend también lo exige).
+    const visibles = menuItems.filter((i) => i.path !== "/admin/users" || user?.rol === "ADMINISTRADOR");
+    const groups = visibles.reduce<Record<string, typeof menuItems>>((acc, item) => {
         const g = item.group ?? "__top__";
         if (!acc[g]) acc[g] = [];
         acc[g].push(item);
