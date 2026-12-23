@@ -1,30 +1,34 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import { PageLoader } from "@/components/shared/PageLoader";
 import { StoreLayout } from "../layouts/StoreLayout";
-import { ERPLayout } from "../layouts/ERPLayout";
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute";
-import { InventoryDashboard } from "@/features/erp/inventory/components/InventoryDashboard";
-import { SalesDashboard } from "@/features/erp/sales/components/SalesDashboard";
-import { UsersDashboard } from "@/features/erp/users/components/UsersDashboard";
-import { ProductsDashboard } from "@/features/erp/products/components/ProductsDashboard";
-import { OrdersDashboard } from "@/features/erp/orders/components/OrdersDashboard";
-import { CustomersDashboard } from "@/features/erp/customers/components/CustomersDashboard";
-import { SuppliersDashboard } from "@/features/erp/suppliers/components/SuppliersDashboard";
-import { ItemsDashboard } from "@/features/erp/items/components/ItemsDashboard";
-import { PurchasesDashboard } from "@/features/erp/purchases/components/PurchasesDashboard";
-import { ProductionDashboard } from "@/features/erp/production/components/ProductionDashboard";
-import { RecipesDashboard } from "@/features/erp/recipes/components/RecipesDashboard";
-import { LogisticsDashboard } from "@/features/erp/logistics/components/LogisticsDashboard";
-import { ERPDashboard } from "@/features/erp/dashboard/components/ERPDashboard";
-import { SettingsDashboard } from "@/features/erp/settings/components/SettingsDashboard";
-import { BannersDashboard } from "@/features/erp/banners/components/BannersDashboard";
-import { LoginForm } from "@/features/auth/components/LoginForm";
-import { RegisterForm } from "@/features/auth/components/RegisterForm";
-import { HomePage } from "@/pages/ecommerce/HomePage";
-import { CatalogPage }   from "@/pages/ecommerce/CatalogPage";
-import { ProductPage }   from "@/pages/ecommerce/ProductPage";
-import { CheckoutPage }  from "@/pages/ecommerce/CheckoutPage";
-import { FavoritesPage } from "@/pages/ecommerce/FavoritesPage";
-import { ProfilePage }   from "@/pages/ecommerce/ProfilePage";
+
+const ERPLayout = lazy(() => import("../layouts/ERPLayout").then((m) => ({ default: m.ERPLayout })));
+// Cada pantalla se descarga solo cuando se visita: la tienda no carga el ERP.
+const InventoryDashboard = lazy(() => import("@/features/erp/inventory/components/InventoryDashboard").then((m) => ({ default: m.InventoryDashboard })));
+const SalesDashboard = lazy(() => import("@/features/erp/sales/components/SalesDashboard").then((m) => ({ default: m.SalesDashboard })));
+const UsersDashboard = lazy(() => import("@/features/erp/users/components/UsersDashboard").then((m) => ({ default: m.UsersDashboard })));
+const ProductsDashboard = lazy(() => import("@/features/erp/products/components/ProductsDashboard").then((m) => ({ default: m.ProductsDashboard })));
+const OrdersDashboard = lazy(() => import("@/features/erp/orders/components/OrdersDashboard").then((m) => ({ default: m.OrdersDashboard })));
+const CustomersDashboard = lazy(() => import("@/features/erp/customers/components/CustomersDashboard").then((m) => ({ default: m.CustomersDashboard })));
+const SuppliersDashboard = lazy(() => import("@/features/erp/suppliers/components/SuppliersDashboard").then((m) => ({ default: m.SuppliersDashboard })));
+const ItemsDashboard = lazy(() => import("@/features/erp/items/components/ItemsDashboard").then((m) => ({ default: m.ItemsDashboard })));
+const PurchasesDashboard = lazy(() => import("@/features/erp/purchases/components/PurchasesDashboard").then((m) => ({ default: m.PurchasesDashboard })));
+const ProductionDashboard = lazy(() => import("@/features/erp/production/components/ProductionDashboard").then((m) => ({ default: m.ProductionDashboard })));
+const RecipesDashboard = lazy(() => import("@/features/erp/recipes/components/RecipesDashboard").then((m) => ({ default: m.RecipesDashboard })));
+const LogisticsDashboard = lazy(() => import("@/features/erp/logistics/components/LogisticsDashboard").then((m) => ({ default: m.LogisticsDashboard })));
+const ERPDashboard = lazy(() => import("@/features/erp/dashboard/components/ERPDashboard").then((m) => ({ default: m.ERPDashboard })));
+const SettingsDashboard = lazy(() => import("@/features/erp/settings/components/SettingsDashboard").then((m) => ({ default: m.SettingsDashboard })));
+const BannersDashboard = lazy(() => import("@/features/erp/banners/components/BannersDashboard").then((m) => ({ default: m.BannersDashboard })));
+const LoginForm = lazy(() => import("@/features/auth/components/LoginForm").then((m) => ({ default: m.LoginForm })));
+const RegisterForm = lazy(() => import("@/features/auth/components/RegisterForm").then((m) => ({ default: m.RegisterForm })));
+const HomePage = lazy(() => import("@/pages/ecommerce/HomePage").then((m) => ({ default: m.HomePage })));
+const CatalogPage = lazy(() => import("@/pages/ecommerce/CatalogPage").then((m) => ({ default: m.CatalogPage })));
+const ProductPage = lazy(() => import("@/pages/ecommerce/ProductPage").then((m) => ({ default: m.ProductPage })));
+const CheckoutPage = lazy(() => import("@/pages/ecommerce/CheckoutPage").then((m) => ({ default: m.CheckoutPage })));
+const FavoritesPage = lazy(() => import("@/pages/ecommerce/FavoritesPage").then((m) => ({ default: m.FavoritesPage })));
+const ProfilePage = lazy(() => import("@/pages/ecommerce/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 
 const router = createBrowserRouter([
     // ─── Rutas Públicas — Ecommerce ───────────────────────────────────────────
@@ -92,4 +96,8 @@ const router = createBrowserRouter([
     { path: "*", element: <Navigate to="/" replace /> },
 ]);
 
-export const AppRouter = () => <RouterProvider router={router} />;
+export const AppRouter = () => (
+    <Suspense fallback={<PageLoader />}>
+        <RouterProvider router={router} />
+    </Suspense>
+);

@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from "react";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+    CardDescription,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,34 +12,31 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import {
-  Plus,
-  Pencil,
-  Trash2,
-  Eye,
-  EyeOff,
-  ArrowUp,
-  ArrowDown,
-  Image as ImageIcon,
-  LayoutTemplate,
-  Layers,
-  Sparkles,
-  ExternalLink,
-  Upload,
-  Check,
-  X,
-  Shield,
-  Truck,
-  Flame,
-  ShoppingBag,
+    Plus,
+    Pencil,
+    Trash2,
+    Eye,
+    EyeOff,
+    ArrowUp,
+    ArrowDown,
+    Image as ImageIcon,
+    LayoutTemplate,
+    Layers,
+    Sparkles,
+    Upload,
+    X,
+    Truck,
+    Flame,
+    ShoppingBag,
 } from "lucide-react";
 import { sileo } from "sileo";
 import {
-  getAllBannersAdmin,
-  createBanner,
-  updateBanner,
-  deleteBanner,
-  getSectionsConfig,
-  updateSectionsConfig,
+    getAllBannersAdmin,
+    createBanner,
+    updateBanner,
+    deleteBanner,
+    getSectionsConfig,
+    updateSectionsConfig,
 } from "../services/banners.service";
 import type { BannerItem, SectionsConfig } from "../types/Banner.type";
 

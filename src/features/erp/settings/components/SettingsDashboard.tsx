@@ -2,13 +2,22 @@ import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { ConfirmModal } from "@/components/shared/GenericModal";
 import { api } from "@/api";
 import { sileo } from "sileo";
 import {
-    FileText, Tag, Layers, Ruler, CreditCard, Receipt,
-    Plus, Pencil, Trash2, Check, X, Settings,
+    FileText,
+    Tag,
+    Layers,
+    Ruler,
+    CreditCard,
+    Receipt,
+    Plus,
+    Pencil,
+    Trash2,
+    Check,
+    X,
+    Settings,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────

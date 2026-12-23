@@ -16,17 +16,14 @@ import {
     Sparkles,
     MessageSquare,
     Send,
-    User as UserIcon,
     ArrowRight,
     SlidersHorizontal,
     List,
-    ArrowUpDown,
     Play,
     Pause,
     Volume2,
     VolumeX,
     Video as VideoIcon,
-    FileText,
     ExternalLink,
 } from "lucide-react";
 import {
@@ -37,23 +34,17 @@ import {
 import {
     getReviewsByProduct,
     createProductReview,
-    type ReviewItem,
     type ReviewStats,
 } from "@/features/ecommerce/reviews/services/reviews.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
 import { useCart } from "@/contexts/CartContext";
 import { useFavorites } from "@/contexts/FavoritesContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { resolveImage } from "@/lib/image";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? "http://localhost:3000/api";
 
-const resolveImage = (src?: string) => {
-    if (!src) return undefined;
-    if (src.startsWith("http") || src.startsWith("data:") || src.startsWith("blob:")) return src;
-    return `${API_BASE.replace("/api", "")}/${src.replace(/^\//, "")}`;
-};
 
 const isLight = (hex: string): boolean => {
     const c = hex.trim().replace("#", "");
@@ -157,7 +148,7 @@ const parseVideoUrl = (rawUrl?: string): VideoSource | null => {
 
         // 3. Vimeo
         if (url.includes("vimeo.com")) {
-            const match = url.match(/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^\/]*)\/videos\/|video\/|)(\d+)/);
+            const match = url.match(/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^/]*)\/videos\/|video\/|)(\d+)/);
             if (match && match[2]) {
                 return {
                     type: "vimeo",
