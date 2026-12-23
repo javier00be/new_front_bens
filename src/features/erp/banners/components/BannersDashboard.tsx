@@ -39,9 +39,10 @@ import {
     updateSectionsConfig,
 } from "../services/banners.service";
 import type { BannerItem, SectionsConfig } from "../types/Banner.type";
+import { HomeBlocksPanel } from "./HomeBlocksPanel";
 
 export const BannersDashboard = () => {
-  const [activeTab, setActiveTab] = useState<"banners" | "sections">("banners");
+  const [activeTab, setActiveTab] = useState<"banners" | "sections" | "blocks">("banners");
 
   // Banners state
   const [banners, setBanners] = useState<BannerItem[]>([]);
@@ -337,6 +338,19 @@ export const BannersDashboard = () => {
           <Layers size={16} />
           Secciones de la Pantalla Principal
         </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("blocks")}
+          className={`pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border-b-2 cursor-pointer ${
+            activeTab === "blocks"
+              ? "border-indigo-600 text-indigo-600"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Truck size={16} />
+          Anuncios y Beneficios
+        </button>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
@@ -495,6 +509,8 @@ export const BannersDashboard = () => {
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       {/* ── TAB 2: GESTOR DE SECCIONES DE INICIO ──                             */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
+      {activeTab === "blocks" && <HomeBlocksPanel />}
+
       {activeTab === "sections" && (
         <Card className="rounded-2xl border-slate-200">
           <CardHeader>

@@ -1,12 +1,15 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { Zap, Shield, Truck, RefreshCw, ChevronRight, ChevronLeft, ArrowRight, Pause, Play } from "lucide-react";
+import { ChevronRight, ChevronLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { getCategories } from "@/features/erp/products/services/categories.service";
 import { getActiveBanners, getSectionsConfig } from "@/features/erp/banners/services/banners.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
 import type { BannerItem, SectionsConfig } from "@/features/erp/banners/types/Banner.type";
 import { ProductCard } from "@/components/store/ProductCard";
+import { getActiveHomeBlocks } from "@/features/erp/banners/services/homeBlocks.service";
+import type { HomeBlock } from "@/features/erp/banners/types/HomeBlock.type";
+import { iconFor } from "@/lib/homeBlockIcons";
 
 
 const CATEGORY_IMAGES: Record<string, string> = {
@@ -20,11 +23,16 @@ const CATEGORY_IMAGES: Record<string, string> = {
   default: "https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?w=600&auto=format&fit=crop&q=80",
 };
 
-const perks = [
-  { icon: Truck, title: "Envio gratis", desc: "En pedidos +S/150", color: "#10b981" },
-  { icon: Shield, title: "Compra segura", desc: "Pagos 100% protegidos", color: "#0ea5e9" },
-  { icon: RefreshCw, title: "30 dias de cambios", desc: "Sin preguntas", color: "#8b5cf6" },
-  { icon: Zap, title: "Soporte 24/7", desc: "Siempre disponibles", color: "#f59e0b" },
+// Solo se usan si el back todavía no tiene la tabla de bloques (versión anterior).
+// Los textos reales se editan en el ERP, en Banners & Inicio > Anuncios y Beneficios.
+const FALLBACK_BLOCKS: HomeBlock[] = [
+  { id: -1, tipo: "ANUNCIO", titulo: "Envío gratis en pedidos mayores a S/150", orden: 1, activo: true },
+  { id: -2, tipo: "ANUNCIO", titulo: "Despacho en 24 a 48 horas", orden: 2, activo: true },
+  { id: -3, tipo: "ANUNCIO", titulo: "Hasta 12 cuotas sin intereses", orden: 3, activo: true },
+  { id: -4, tipo: "BENEFICIO", titulo: "Envío gratis", descripcion: "En pedidos desde S/150", icono: "truck", orden: 1, activo: true },
+  { id: -5, tipo: "BENEFICIO", titulo: "Compra segura", descripcion: "Pagos 100% protegidos", icono: "shield", orden: 2, activo: true },
+  { id: -6, tipo: "BENEFICIO", titulo: "30 días de cambios", descripcion: "Sin preguntas", icono: "refresh", orden: 3, activo: true },
+  { id: -7, tipo: "BENEFICIO", titulo: "Soporte 24/7", descripcion: "Siempre disponibles", icono: "zap", orden: 4, activo: true },
 ];
 
 const SkeletonCard = () => (
@@ -51,6 +59,9 @@ export function HomePage() {
   const [categories, setCategories] = useState<{ id: number; nombre: string }[]>([]);
   const [loadingProds, setLoadingProds] = useState(true);
   const [activeTab, setActiveTab] = useState<"destacados" | "nuevos" | "ofertas">("destacados");
+  const [blocks, setBlocks] = useState<HomeBlock[]>([]);
+  const anuncios = blocks.filter((b) => b.tipo === "ANUNCIO").sort((a, b) => a.orden - b.orden);
+  const beneficios = blocks.filter((b) => b.tipo === "BENEFICIO").sort((a, b) => a.orden - b.orden);
   const [sections, setSections] = useState<SectionsConfig>({ hero: true, beneficios: true, categorias: true, masVendidos: true, bannerPromo: true });
 
   useEffect(() => {
@@ -58,6 +69,7 @@ export function HomePage() {
     getCategories().then((d) => setCategories(d.slice(0, 8))).catch(() => {});
     getActiveBanners().then((d) => { if (d && d.length > 0) setBanners(d); }).catch(() => {});
     getSectionsConfig().then((c) => { if (c) setSections(c); }).catch(() => {});
+    getActiveHomeBlocks().then(setBlocks).catch(() => setBlocks(FALLBACK_BLOCKS));
   }, []);
 
   const nextSlide = useCallback(() => { if (!banners.length) return; setCurrentSlide((p) => (p + 1) % banners.length); }, [banners.length]);
@@ -88,9 +100,16 @@ export function HomePage() {
   return (
     <div style={{ minHeight: "100vh", background: "#fff", fontFamily: "inherit" }}>
       {/* 0. ANUNCIO */}
-      <div style={{ background: "#0f172a", color: "#e2e8f0", fontSize: "12px", padding: "8px 0", textAlign: "center", fontWeight: 500 }}>
-        Envío gratis en pedidos mayores a <strong style={{ color: "#fbbf24" }}>S/150</strong><span aria-hidden="true" style={{ margin: "0 12px", opacity: 0.4 }}>/</span>Despacho en 24 a 48 horas<span aria-hidden="true" style={{ margin: "0 12px", opacity: 0.4 }}>/</span>Hasta <strong style={{ color: "#fbbf24" }}>12 cuotas</strong> sin intereses
-      </div>
+      {anuncios.length > 0 && (
+        <div style={{ background: "#0f172a", color: "#e2e8f0", fontSize: "12px", padding: "8px 16px", textAlign: "center", fontWeight: 500 }}>
+          {anuncios.map((a, i) => (
+            <span key={a.id}>
+              {i > 0 && <span aria-hidden="true" style={{ margin: "0 12px", opacity: 0.4 }}>/</span>}
+              {a.titulo}
+            </span>
+          ))}
+        </div>
+      )}
 
       {/* 1. HERO SLIDER */}
       {sections.hero && (
@@ -139,15 +158,18 @@ export function HomePage() {
       )}
 
       {/* 2. BENEFICIOS */}
-      {sections.beneficios && (
+      {sections.beneficios && beneficios.length > 0 && (
         <section style={{ background: "#fff", borderBottom: "1px solid #f1f5f9" }}>
           <div style={{ maxWidth: "1280px", margin: "0 auto", padding: "20px 24px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: "16px" }}>
-            {perks.map((p) => (
-              <div key={p.title} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", borderRadius: "10px", background: "#f8fafc" }}>
-                <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}><p.icon size={18} style={{ color: p.color }} /></div>
-                <div><p style={{ fontSize: "13px", fontWeight: 700, color: "#1e293b", margin: 0 }}>{p.title}</p><p style={{ fontSize: "11px", color: "#64748b", margin: 0 }}>{p.desc}</p></div>
-              </div>
-            ))}
+            {beneficios.map((p) => {
+              const Icon = iconFor(p.icono);
+              return (
+                <div key={p.id} style={{ display: "flex", alignItems: "center", gap: "12px", padding: "12px 16px", borderRadius: "10px", background: "#f8fafc" }}>
+                  <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, boxShadow: "0 1px 4px rgba(0,0,0,0.08)" }}><Icon size={18} style={{ color: "#0f172a" }} /></div>
+                  <div><p style={{ fontSize: "13px", fontWeight: 700, color: "#1e293b", margin: 0 }}>{p.titulo}</p>{p.descripcion && <p style={{ fontSize: "11px", color: "#64748b", margin: 0 }}>{p.descripcion}</p>}</div>
+                </div>
+              );
+            })}
           </div>
         </section>
       )}
