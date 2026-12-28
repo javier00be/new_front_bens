@@ -117,7 +117,7 @@ export const RegisterForm = () => {
     };
 
     return (
-        <div className="min-h-screen flex">
+        <div className="store min-h-screen flex">
             {/* ── Panel izquierdo: formulario ── */}
             <div className="flex flex-col justify-center items-center w-full lg:w-1/2 bg-white px-8 py-12">
                 <div className="w-full max-w-md space-y-7">
@@ -223,7 +223,7 @@ export const RegisterForm = () => {
                                         {["débil", "aceptable", "fuerte"].map((level) => (
                                             <div
                                                 key={level}
-                                                className={`h-1 flex-1 rounded-full transition-all ${
+                                                className={`h-1 flex-1 transition-all ${
                                                     (passwordStrength === "débil" && level === "débil") ||
                                                     (passwordStrength === "aceptable" && (level === "débil" || level === "aceptable")) ||
                                                     passwordStrength === "fuerte"

@@ -1,3 +1,4 @@
+import { SkeletonFilas, SkeletonPerfil } from "@/components/store/Skeletons";
 import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -255,16 +256,7 @@ export function ProfilePage() {
 
     const unreadCount = notifications.filter((n) => !n.leida).length;
 
-    if (loadingProfile) {
-        return (
-            <div className="min-h-screen bg-slate-50 pt-28 pb-16 flex items-center justify-center">
-                <div className="flex flex-col items-center gap-3">
-                    <div className="w-10 h-10 border-4 border-slate-900 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-sm text-slate-500 font-medium">Cargando tu perfil...</p>
-                </div>
-            </div>
-        );
-    }
+    if (loadingProfile) return <SkeletonPerfil />;
 
     return (
         <div className="min-h-screen bg-slate-50/60 pt-24 pb-20">
@@ -282,7 +274,7 @@ export function ProfilePage() {
                     {user?.rol === "ADMINISTRADOR" && (
                         <Link
                             to="/admin"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800 transition-colors shadow-xs"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 text-white text-xs font-semibold rounded-xl hover:bg-slate-800 transition-colors shadow-xs btn-tienda"
                         >
                             Panel de Administración ERP
                             <ExternalLink size={12} />
@@ -337,7 +329,7 @@ export function ProfilePage() {
                                             ? `${nombre} ${apellido}`
                                             : nombre || user?.correo.split("@")[0]}
                                     </h1>
-                                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200">
                                         <ShieldCheck size={12} />
                                         {user?.rol === "ADMINISTRADOR" ? "Administrador" : "Cliente"}
                                     </span>
@@ -389,7 +381,7 @@ export function ProfilePage() {
                             <MapPin size={14} />
                             Direcciones
                             {addresses.length > 0 && (
-                                <span className="ml-1 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-slate-200 text-slate-700">
+                                <span className="ml-1 text-[10px] font-medium px-1.5 py-0.2 bg-slate-200 text-slate-700">
                                     {addresses.length}
                                 </span>
                             )}
@@ -407,7 +399,7 @@ export function ProfilePage() {
                             <Bell size={14} />
                             Notificaciones
                             {unreadCount > 0 && (
-                                <span className="ml-1 text-[10px] font-bold px-1.5 py-0.2 rounded-full bg-rose-500 text-white animate-pulse">
+                                <span className="ml-1 text-[10px] font-medium px-1.5 py-0.2 bg-rose-500 text-white animate-pulse">
                                     {unreadCount}
                                 </span>
                             )}
@@ -560,10 +552,7 @@ export function ProfilePage() {
                         </div>
 
                         {loadingAddresses ? (
-                            <div className="bg-white rounded-3xl p-12 text-center border border-slate-200">
-                                <div className="w-8 h-8 border-3 border-slate-900 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                                <p className="text-xs text-slate-500">Cargando direcciones...</p>
-                            </div>
+                            <SkeletonFilas />
                         ) : addresses.length === 0 ? (
                             <div className="bg-white rounded-3xl p-12 text-center border border-dashed border-slate-300">
                                 <div className="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center mx-auto mb-3 text-slate-400">
@@ -681,10 +670,7 @@ export function ProfilePage() {
                         </div>
 
                         {loadingNotifications ? (
-                            <div className="py-12 text-center">
-                                <div className="w-8 h-8 border-3 border-slate-900 border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-                                <p className="text-xs text-slate-500">Cargando notificaciones...</p>
-                            </div>
+                            <SkeletonFilas />
                         ) : notifications.length === 0 ? (
                             <div className="py-12 text-center text-slate-400">
                                 <Bell size={32} className="mx-auto mb-2 text-slate-300" />
@@ -857,7 +843,7 @@ export function ProfilePage() {
                                     type="checkbox"
                                     checked={newAddress.esPrincipal}
                                     onChange={(e) => setNewAddress({ ...newAddress, esPrincipal: e.target.checked })}
-                                    className="rounded border-slate-300 text-slate-900 focus:ring-slate-900"
+                                    className="border-slate-300 text-slate-900 focus:ring-slate-900"
                                 />
                                 <span className="text-xs text-slate-700 font-medium">
                                     Establecer como dirección principal de entrega

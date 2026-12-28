@@ -161,7 +161,7 @@ export const RecipesDashboard = () => {
                                             <Input type="number" min={0.001} step={0.001} placeholder="Cant." className="h-9 text-sm"
                                                 value={newCantidad} onChange={e => setNewCantidad(e.target.value)} />
                                         </div>
-                                        <Button onClick={handleAddItem} size="sm" className="h-9 bg-purple-600 hover:bg-purple-700 px-3">
+                                        <Button onClick={handleAddItem} size="sm" className="h-9 bg-indigo-600 hover:bg-indigo-700 px-3">
                                             <Plus className="w-4 h-4" />
                                         </Button>
                                     </div>

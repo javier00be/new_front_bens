@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import {
     ShoppingCart, Package, AlertTriangle, TrendingUp,
-    ClipboardList, Factory, ArrowUpRight, Truck,
+    ClipboardList, Factory, ArrowUpRight,
 } from "lucide-react";
 import {
     AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell,
@@ -56,7 +57,7 @@ const buildEstadosSeries = (pedidos: { estado: string }[]): PedidoEstado[] => {
         PROCESANDO: { color: "#3b82f6" },
         PAGADO:     { color: "#10b981" },
         EN_CAMINO:  { color: "#8b5cf6" },
-        ENTREGADO:  { color: "#6366f1" },
+        ENTREGADO:  { color: "#3b62f6" },
         CANCELADO:  { color: "#f43f5e" },
     };
     const labels: Record<string, string> = {
@@ -100,7 +101,6 @@ const VentasTooltip = ({ active, payload, label }: { active?: boolean; payload?:
 
 const SkeletonStat = () => (
     <div className="flex items-stretch overflow-hidden rounded-xl border-0 shadow-sm">
-        <div className="w-1.5 bg-slate-200 rounded-l-xl shrink-0" />
         <div className="flex-1 px-5 py-4 space-y-2">
             <div className="h-3 w-24 bg-slate-100 rounded animate-pulse" />
             <div className="h-7 w-16 bg-slate-100 rounded animate-pulse" />
@@ -187,42 +187,25 @@ export const ERPDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-900 via-slate-800 to-indigo-950 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.25),transparent_60%)]" />
-                <div className="relative flex items-center justify-between">
-                    <div>
-                        <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-1">Panel principal</p>
-                        <h1 className="text-2xl font-bold text-white">
-                            {saludo}, <span className="text-indigo-300">{nombre}</span>
-                        </h1>
-                        <p className="text-slate-400 text-sm mt-1">
-                            {new Date().toLocaleDateString("es-PE", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
-                        </p>
-                    </div>
-                    <div className="hidden md:flex items-center gap-3 text-xs text-slate-400">
-                        <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
-                            <Truck className="w-3.5 h-3.5 text-violet-400" />
-                            <span>ERP Textil</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <PageHeader
+                title={`${saludo}, ${nombre}`}
+                description={new Date().toLocaleDateString("es-PE", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}
+            />
 
             {/* KPI Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                 {isLoading
                     ? Array.from({ length: 6 }).map((_, i) => <SkeletonStat key={i} />)
                     : kpis.map(({ label, value, sub, color, icon }) => (
-                        <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                        <Card key={label} className="overflow-hidden py-0">
                             <CardContent className="p-0">
                                 <div className="flex items-stretch">
-                                    <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                     <div className="flex-1 px-5 py-4">
                                         <div className="flex items-center justify-between mb-1">
-                                            <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                            <p className="text-sm font-medium text-slate-600">{label}</p>
                                             <div className={`w-7 h-7 rounded-lg bg-${color}-50 flex items-center justify-center`}>{icon}</div>
                                         </div>
-                                        <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                        <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                         <p className="text-xs text-slate-400 mt-0.5 flex items-center gap-1">
                                             <ArrowUpRight className="w-3 h-3" />{sub}
                                         </p>
@@ -238,8 +221,8 @@ export const ERPDashboard = () => {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
                 {/* Ventas últimos 6 meses — área */}
-                <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden lg:col-span-2">
-                    <CardHeader className="px-6 py-4 border-b border-slate-100">
+                <Card className="overflow-hidden py-0 gap-0 lg:col-span-2">
+                    <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100">
                         <CardTitle className="text-base">Ventas últimos 6 meses</CardTitle>
                         <CardDescription>Acumulado mensual en soles</CardDescription>
                     </CardHeader>
@@ -249,15 +232,15 @@ export const ERPDashboard = () => {
                                 <AreaChart data={ventasSeries} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
                                     <defs>
                                         <linearGradient id="gradVentas" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="5%"  stopColor="#6366f1" stopOpacity={0.18} />
-                                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                                            <stop offset="5%"  stopColor="#3b62f6" stopOpacity={0.18} />
+                                            <stop offset="95%" stopColor="#3b62f6" stopOpacity={0} />
                                         </linearGradient>
                                     </defs>
                                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
                                     <XAxis dataKey="mes" tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} />
                                     <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} axisLine={false} tickLine={false} tickFormatter={v => `S/${v}`} width={52} />
                                     <Tooltip content={<VentasTooltip />} />
-                                    <Area type="monotone" dataKey="total" stroke="#6366f1" strokeWidth={2.5} fill="url(#gradVentas)" dot={{ r: 3, fill: "#6366f1", strokeWidth: 0 }} activeDot={{ r: 5 }} />
+                                    <Area type="monotone" dataKey="total" stroke="#3b62f6" strokeWidth={2.5} fill="url(#gradVentas)" dot={{ r: 3, fill: "#3b62f6", strokeWidth: 0 }} activeDot={{ r: 5 }} />
                                 </AreaChart>
                             </ResponsiveContainer>
                         )}
@@ -265,8 +248,8 @@ export const ERPDashboard = () => {
                 </Card>
 
                 {/* Estado de pedidos — pie */}
-                <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                    <CardHeader className="px-6 py-4 border-b border-slate-100">
+                <Card className="overflow-hidden py-0 gap-0">
+                    <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100">
                         <CardTitle className="text-base">Estado de pedidos</CardTitle>
                         <CardDescription>Distribución actual</CardDescription>
                     </CardHeader>
@@ -300,8 +283,8 @@ export const ERPDashboard = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
 
                 {/* Producción por producto — barras */}
-                <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                    <CardHeader className="px-6 py-4 border-b border-slate-100">
+                <Card className="overflow-hidden py-0 gap-0">
+                    <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100">
                         <CardTitle className="text-base">Órdenes de producción</CardTitle>
                         <CardDescription>Por producto y estado</CardDescription>
                     </CardHeader>
@@ -326,8 +309,8 @@ export const ERPDashboard = () => {
                 </Card>
 
                 {/* Actividad reciente */}
-                <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                    <CardHeader className="px-6 py-4 border-b border-slate-100">
+                <Card className="overflow-hidden py-0 gap-0">
+                    <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100">
                         <CardTitle className="text-base">Resumen del sistema</CardTitle>
                         <CardDescription>Estado actual de los módulos</CardDescription>
                     </CardHeader>

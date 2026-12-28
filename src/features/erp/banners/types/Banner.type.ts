@@ -16,6 +16,10 @@ export interface SectionsConfig {
   hero: boolean;
   beneficios: boolean;
   categorias: boolean;
+  descuentos: boolean;
+  topVentas: boolean;
   masVendidos: boolean;
-  bannerPromo: boolean;
+  look: boolean;
+  taller: boolean;
+  resenas: boolean;
 }

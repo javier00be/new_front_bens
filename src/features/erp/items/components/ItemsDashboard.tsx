@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -131,40 +132,34 @@ export const ItemsDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-teal-900 via-teal-800 to-emerald-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.3),transparent_60%)]" />
-                <div className="relative flex items-center justify-between">
-                    <div>
-                        <p className="text-teal-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Insumos</h1>
-                        <p className="text-teal-200/70 text-sm mt-1">Administra las materias primas y artículos de tu almacén.</p>
-                    </div>
+            <PageHeader
+                title="Insumos"
+                description="Administra las materias primas y artículos de tu almacén."
+                action={
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm"
                     >
                         <PackagePlus className="w-4 h-4 mr-2" /> Nuevo Insumo
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
                     { label: "Total insumos", value: items.length, color: "teal", icon: <Package className="w-4 h-4 text-teal-700" /> },
                     { label: "Stock total", value: totalStock, color: "emerald", icon: <Layers className="w-4 h-4 text-emerald-700" /> },
                     { label: "Valor prom.", value: items.length ? `S/ ${(items.reduce((s,i) => s + i.precio, 0) / items.length).toFixed(2)}` : "—", color: "cyan", icon: <Tag className="w-4 h-4 text-cyan-700" /> },
                 ].map(({ label, value, color, icon }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg bg-${color}-50 flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -173,8 +168,8 @@ export const ItemsDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-sm">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -208,7 +203,7 @@ export const ItemsDashboard = () => {
                                 {search ? `Sin resultados para "${search}"` : "Sin insumos registrados"}
                             </p>
                             {!search && (
-                                <Button size="sm" className="bg-teal-600 hover:bg-teal-700" onClick={() => setIsCreateOpen(true)}>
+                                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
                                     <PackagePlus className="w-3.5 h-3.5 mr-1.5" /> Agregar insumo
                                 </Button>
                             )}

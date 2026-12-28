@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useLayoutEffect } from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "@/features/shared/Sidebar";
 import { Header } from "@/features/shared/Header";
@@ -6,9 +6,15 @@ import { SidebarProvider } from "@/contexts/SidebarContext";
 import { PageLoader } from "@/components/shared/PageLoader";
 
 export const ERPLayout = () => {
+    // En <body> y no en este div, porque los diálogos y menús se montan fuera de él
+    useLayoutEffect(() => {
+        document.body.classList.add("erp");
+        return () => document.body.classList.remove("erp");
+    }, []);
+
     return (
         <SidebarProvider>
-            <div className="h-screen flex bg-gray-100 overflow-hidden">
+            <div className="h-screen flex bg-background overflow-hidden">
                 {/* Sidebar */}
                 <Sidebar />
 

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -181,40 +182,34 @@ export const CustomersDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-violet-900 via-purple-900 to-indigo-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(139,92,246,0.3),transparent_60%)]" />
-                <div className="relative flex items-center justify-between">
-                    <div>
-                        <p className="text-violet-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Clientes</h1>
-                        <p className="text-violet-200/70 text-sm mt-1">Directorio de clientes registrados en el sistema.</p>
-                    </div>
+            <PageHeader
+                title="Clientes"
+                description="Directorio de clientes registrados en el sistema."
+                action={
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm"
                     >
                         <UserPlus className="w-4 h-4 mr-2" /> Nuevo Cliente
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { label: "Total clientes",  value: customers.length, color: "violet", bg: "bg-violet-50",  icon: <Users className="w-4 h-4 text-violet-600" /> },
-                    { label: "Con teléfono",    value: withPhone,         color: "purple", bg: "bg-purple-50",  icon: <Phone className="w-4 h-4 text-purple-600" /> },
-                    { label: "Sin teléfono",    value: customers.length - withPhone, color: "slate", bg: "bg-slate-100", icon: <User className="w-4 h-4 text-slate-500" /> },
-                ].map(({ label, value, color, bg, icon }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    { label: "Total clientes",  value: customers.length,bg: "bg-violet-50",  icon: <Users className="w-4 h-4 text-violet-600" /> },
+                    { label: "Con teléfono",    value: withPhone,        bg: "bg-purple-50",  icon: <Phone className="w-4 h-4 text-purple-600" /> },
+                    { label: "Sin teléfono",    value: customers.length - withPhone,bg: "bg-slate-100", icon: <User className="w-4 h-4 text-slate-500" /> },
+                ].map(({ label, value, bg, icon }) => (
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -223,8 +218,8 @@ export const CustomersDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-sm">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
@@ -258,7 +253,7 @@ export const CustomersDashboard = () => {
                                 {search ? `Sin resultados para "${search}"` : "Sin clientes registrados"}
                             </p>
                             {!search && (
-                                <Button size="sm" className="bg-violet-600 hover:bg-violet-700" onClick={() => setIsCreateOpen(true)}>
+                                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
                                     <Plus className="w-3.5 h-3.5 mr-1.5" /> Agregar cliente
                                 </Button>
                             )}

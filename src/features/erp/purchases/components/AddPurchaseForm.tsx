@@ -152,7 +152,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                             onClick={() => handleTipoChange(t)}
                             className={`flex-1 py-2 px-4 rounded-lg border text-sm font-semibold transition-all ${
                                 tipo === t
-                                    ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+                                    ? "bg-indigo-600 text-white border-indigo-600"
                                     : "bg-white text-slate-600 border-slate-200 hover:border-amber-400"
                             }`}
                         >
@@ -324,7 +324,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
                     Cancelar
                 </Button>
-                <Button type="submit" disabled={isSubmitting} className="bg-amber-600 hover:bg-amber-700">
+                <Button type="submit" disabled={isSubmitting} className="bg-indigo-600 hover:bg-indigo-700">
                     {isSubmitting ? "Guardando..." : "Registrar Compra"}
                 </Button>
             </div>

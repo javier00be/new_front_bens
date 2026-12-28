@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ConfirmModal } from "@/components/shared/GenericModal";
@@ -17,7 +18,6 @@ import {
     Trash2,
     Check,
     X,
-    Settings,
 } from "lucide-react";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -587,33 +587,26 @@ export const SettingsDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-800 via-slate-700 to-slate-800 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(148,163,184,0.15),transparent_60%)]" />
-                <div className="relative">
-                    <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-1">Sistema</p>
-                    <div className="flex items-center gap-3">
-                        <Settings className="w-6 h-6 text-slate-300" />
-                        <h1 className="text-2xl font-bold text-white">Configuración</h1>
-                    </div>
-                    <p className="text-slate-400 text-sm mt-1">Administra los valores base del sistema: documentos, categorías, tallas y más.</p>
-                </div>
-            </div>
+            <PageHeader
+                title="Configuración"
+                description="Administra los valores base del sistema: documentos, categorías, tallas y más."
+            />
 
-            <div className="flex gap-6">
+            <div className="flex flex-col md:flex-row gap-6">
                 {/* Sidebar nav */}
-                <div className="w-56 shrink-0">
+                <div className="w-full md:w-56 shrink-0">
                     <nav className="space-y-1">
                         {TABS.map(tab => (
                             <button
                                 key={tab.key}
                                 onClick={() => setActiveTab(tab.key)}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-colors text-sm ${
+                                className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-left transition-colors text-sm ${
                                     activeTab === tab.key
-                                        ? "bg-slate-900 text-white shadow-sm"
+                                        ? "bg-indigo-50 text-indigo-700"
                                         : "text-slate-600 hover:bg-slate-100"
                                 }`}
                             >
-                                <span className={activeTab === tab.key ? "text-slate-300" : "text-slate-400"}>
+                                <span className={activeTab === tab.key ? "text-indigo-600" : "text-slate-500"}>
                                     {tab.icon}
                                 </span>
                                 <span className="font-medium">{tab.label}</span>
@@ -624,7 +617,7 @@ export const SettingsDashboard = () => {
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                    <Card className="border border-slate-100 shadow-sm rounded-2xl">
+                    <Card className="py-0">
                         <CardContent className="p-6">
                             <div className="mb-5">
                                 <div className="flex items-center gap-2 mb-1">

@@ -134,7 +134,7 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
                 <Button
                     type="submit"
                     disabled={isSubmitting || !productoId || !tallaId || !colorId}
-                    className="bg-green-600 hover:bg-green-700"
+                    className="bg-indigo-600 hover:bg-indigo-700"
                 >
                     {isSubmitting ? "Guardando..." : "Crear Orden"}
                 </Button>

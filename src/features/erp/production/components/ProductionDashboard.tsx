@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
@@ -97,41 +98,35 @@ export const ProductionDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-green-900 via-green-800 to-emerald-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(74,222,128,0.2),transparent_60%)]" />
-                <div className="relative flex items-center justify-between">
-                    <div>
-                        <p className="text-green-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Producción</h1>
-                        <p className="text-green-200/70 text-sm mt-1">Gestiona la fabricación de productos textiles desde materia prima.</p>
-                    </div>
+            <PageHeader
+                title="Producción"
+                description="Gestiona la fabricación de productos textiles desde materia prima."
+                action={
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm"
                     >
                         <Factory className="w-4 h-4 mr-2" /> Nueva Orden
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: "Pendientes",  value: pendientes,  color: "amber",   bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
-                    { label: "En proceso",  value: enProceso,   color: "blue",    bg: "bg-blue-50",    icon: <PlayCircle className="w-4 h-4 text-blue-700" /> },
-                    { label: "Completadas", value: completadas, color: "emerald", bg: "bg-emerald-50", icon: <CheckCircle2 className="w-4 h-4 text-emerald-700" /> },
-                    { label: "Canceladas",  value: canceladas,  color: "rose",    bg: "bg-rose-50",    icon: <XCircle className="w-4 h-4 text-rose-600" /> },
-                ].map(({ label, value, color, bg, icon }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    { label: "Pendientes",  value: pendientes, bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
+                    { label: "En proceso",  value: enProceso,  bg: "bg-blue-50",    icon: <PlayCircle className="w-4 h-4 text-blue-700" /> },
+                    { label: "Completadas", value: completadas,bg: "bg-emerald-50", icon: <CheckCircle2 className="w-4 h-4 text-emerald-700" /> },
+                    { label: "Canceladas",  value: canceladas, bg: "bg-rose-50",    icon: <XCircle className="w-4 h-4 text-rose-600" /> },
+                ].map(({ label, value, bg, icon }) => (
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -140,8 +135,8 @@ export const ProductionDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Órdenes de Producción</CardTitle>
@@ -170,7 +165,7 @@ export const ProductionDashboard = () => {
                                 <Factory className="w-8 h-8 text-green-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-4">Sin órdenes de producción</p>
-                            <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => setIsCreateOpen(true)}>
+                            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
                                 <Factory className="w-3.5 h-3.5 mr-1.5" /> Crear primera orden
                             </Button>
                         </div>

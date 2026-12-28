@@ -1,16 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { GenericModal } from "@/components/shared/GenericModal";
 import { HexColorPicker } from "react-colorful";
-import { X, Plus, Image as ImageIcon, Upload, Trash2, RefreshCw, ArrowLeft, Video, FileText } from "lucide-react";
+import { X, Plus, Upload, Trash2, RefreshCw, ArrowLeft, Video } from "lucide-react";
 import { sileo } from "sileo";
 
 import { useCategories } from "../hooks/useCategories";
@@ -22,6 +22,16 @@ import { getProductById, createProduct, updateProduct } from "../services/produc
 import type { Product, CreateProductDto } from "../types/Products.type";
 
 type ModalType = "categoria" | "marca" | "talla" | null;
+
+const Seccion = ({ titulo, detalle, children }: { titulo: string; detalle?: string; children: ReactNode }) => (
+    <section className="py-6 space-y-4">
+        <div className="flex items-baseline gap-2">
+            <h3 className="text-base font-semibold">{titulo}</h3>
+            {detalle && <span className="text-xs text-slate-500">{detalle}</span>}
+        </div>
+        {children}
+    </section>
+);
 
 export const ProductsDashboard = () => {
     const location = useLocation();
@@ -237,31 +247,7 @@ export const ProductsDashboard = () => {
     }
 
     return (
-        <div className="flex flex-col h-full">
-            {/* ── Header ── */}
-            <div className="px-1 pt-1 pb-4 shrink-0 flex items-center gap-3">
-                {isEdit ? (
-                    <button
-                        onClick={() => navigate("/admin/inventory")}
-                        className="flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-800 transition-colors"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        Volver a Inventario
-                    </button>
-                ) : (
-                    <div>
-                        <h2 className="text-xl font-bold text-slate-800">Nuevo Producto</h2>
-                        <p className="text-sm text-slate-500 mt-0.5">Crea y organiza el catálogo de tu tienda.</p>
-                    </div>
-                )}
-                {isEdit && (
-                    <>
-                        <span className="text-slate-300">/</span>
-                        <h2 className="text-lg font-bold text-slate-800">Editar producto</h2>
-                    </>
-                )}
-            </div>
-
+        <>
             {/* ── Quick-add modal ── */}
             <GenericModal
                 isOpen={modalType !== null}
@@ -292,21 +278,48 @@ export const ProductsDashboard = () => {
                 </div>
             </GenericModal>
 
-            {/* ── Formulario ── */}
-            <form className="flex-1 flex flex-col min-h-0" onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 flex-1 min-h-0">
+            {/* Sin contenedor: las secciones van sobre el fondo de la página. La cabecera queda fija y hay un
+                solo scroll, que llega hasta el borde (los márgenes negativos compensan el padding de ERPLayout). */}
+            <form
+                onSubmit={handleSubmit}
+                className="flex flex-col h-[calc(100%+1rem)] sm:h-[calc(100%+1.5rem)] lg:h-[calc(100%+2rem)] -mb-4 sm:-mb-6 lg:-mb-8 -mr-4 sm:-mr-6 lg:-mr-8 [&_[data-slot=input]]:bg-white [&_[data-slot=textarea]]:bg-white [&_[data-slot=select-trigger]]:bg-white"
+            >
+                <div className="shrink-0 flex flex-wrap items-center justify-between gap-3 pb-4 mr-4 sm:mr-6 lg:mr-8 border-b border-slate-300/70">
+                    <div className="flex items-center gap-2 min-w-0">
+                        {isEdit && (
+                            <Button
+                                type="button" variant="ghost" size="icon"
+                                onClick={() => navigate("/admin/inventory")}
+                                title="Volver a Inventario"
+                                aria-label="Volver a Inventario"
+                            >
+                                <ArrowLeft className="w-4 h-4" />
+                            </Button>
+                        )}
+                        <h1 className="text-2xl font-semibold tracking-tight truncate">{isEdit ? "Editar producto" : "Nuevo producto"}</h1>
+                    </div>
+                    <div className="flex gap-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            disabled={isSaving}
+                            onClick={isEdit ? () => navigate("/admin/inventory") : resetForm}
+                        >
+                            {isEdit ? "Cancelar" : "Limpiar"}
+                        </Button>
+                        <Button type="submit" disabled={isSaving}>
+                            {isSaving ? "Guardando..." : isEdit ? "Guardar cambios" : "Crear producto"}
+                        </Button>
+                    </div>
+                </div>
 
-                    {/* Columna izquierda */}
-                    <Card className="flex flex-col min-h-0">
-                        <CardHeader className="shrink-0">
-                            <CardTitle>Información del Producto</CardTitle>
-                            <CardDescription>Campos principales del artículo.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="flex flex-col gap-4 overflow-y-auto flex-1">
-
+                <div className="relative flex-1 min-h-0 overflow-y-auto [scrollbar-width:thin] pr-4 sm:pr-6 lg:pr-8 -ml-1 pl-1">
+                    <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-x-10 pb-6">
+                        <div className="min-w-0 divide-y divide-slate-300/70">
+                            <Seccion titulo="Información general">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="name">Nombre del Producto</Label>
+                                    <Label htmlFor="name">Nombre del producto *</Label>
                                     <Input
                                         id="name"
                                         placeholder="Ej. Terno de Lino Fino"
@@ -327,6 +340,7 @@ export const ProductsDashboard = () => {
                                             type="button" variant="outline" size="icon"
                                             onClick={() => setSku(String(Math.floor(10000000 + Math.random() * 90000000)))}
                                             title="Generar SKU"
+                                            aria-label="Generar SKU"
                                         >
                                             <RefreshCw className="w-4 h-4" />
                                         </Button>
@@ -334,40 +348,144 @@ export const ProductsDashboard = () => {
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div className="space-y-2">
-                                    <Label>Categoría</Label>
-                                    <Select value={selectedCategory} onValueChange={v => handleSelectChange(v, "categoria")} disabled={isLoadingCategories}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={isLoadingCategories ? "Cargando..." : "Selecciona una..."} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {categories.map(cat => (
-                                                <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
-                                            ))}
-                                            <SelectItem value="nueva" className="text-primary font-semibold border-t mt-1">+ Añadir nueva...</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label>Marca</Label>
-                                    <Select value={selectedBrand} onValueChange={v => handleSelectChange(v, "marca")} disabled={isLoadingBrands}>
-                                        <SelectTrigger>
-                                            <SelectValue placeholder={isLoadingBrands ? "Cargando..." : "Selecciona una..."} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {brands.map(b => (
-                                                <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>
-                                            ))}
-                                            <SelectItem value="nueva" className="text-primary font-semibold border-t mt-1">+ Añadir nueva...</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="description">Descripción</Label>
+                                <Textarea
+                                    id="description"
+                                    placeholder="Detalla materiales, estilo, corte y características..."
+                                    className="resize-none min-h-24"
+                                    value={descripcion}
+                                    onChange={e => setDescripcion(e.target.value)}
+                                />
                             </div>
+                            </Seccion>
 
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
+                            <Seccion titulo="Imágenes" detalle="Hasta 4">
+                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+                                {imagenes.map((imagen, index) => (
+                                    <div key={index} className="relative aspect-square">
+                                        {imagen ? (
+                                            <>
+                                                <img
+                                                    src={imagen}
+                                                    alt={`Imagen ${index + 1} del producto`}
+                                                    className="w-full h-full object-cover rounded-lg border border-slate-200"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setImagenes(prev => prev.map((img, i) => (i === index ? null : img)))}
+                                                    aria-label={`Quitar imagen ${index + 1}`}
+                                                    className="absolute top-1.5 right-1.5 p-1.5 rounded-md bg-white border border-slate-200 text-slate-600 hover:text-destructive"
+                                                >
+                                                    <Trash2 className="w-4 h-4" />
+                                                </button>
+                                            </>
+                                        ) : (
+                                            <label className="w-full h-full flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-slate-300 bg-white text-slate-500 hover:border-primary hover:text-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-ring/50 transition-colors cursor-pointer">
+                                                <Upload className="w-4 h-4" />
+                                                <span className="text-xs font-medium">Subir</span>
+                                                <input
+                                                    type="file"
+                                                    className="sr-only"
+                                                    accept="image/*"
+                                                    aria-label={`Subir imagen ${index + 1}`}
+                                                    onChange={e => handleImageChange(index, e)}
+                                                />
+                                            </label>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                            </Seccion>
+
+                            <Seccion titulo="Ficha técnica y video">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="modelo">Modelo / Código de Línea</Label>
+                                        <Input
+                                            id="modelo"
+                                            placeholder="Ej. 9CY734"
+                                            value={modelo}
+                                            onChange={e => setModelo(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="entalle">Entalle</Label>
+                                        <Input
+                                            id="entalle"
+                                            placeholder="Ej. MODERN FIT, SLIM FIT, REGULAR FIT..."
+                                            value={entalle}
+                                            onChange={e => setEntalle(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="composicion">Composición</Label>
+                                        <Input
+                                            id="composicion"
+                                            placeholder="Ej. 100% ALGODÓN"
+                                            value={composicion}
+                                            onChange={e => setComposicion(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="hechoEn">Hecho en / Origen</Label>
+                                        <Input
+                                            id="hechoEn"
+                                            placeholder="Ej. PERÚ, R.P.C."
+                                            value={hechoEn}
+                                            onChange={e => setHechoEn(e.target.value)}
+                                        />
+                                    </div>
+                                </div>
+
                                 <div className="space-y-2">
-                                    <Label htmlFor="price">Precio Base (S/)</Label>
+                                    <Label htmlFor="cuidado">Instrucciones de Cuidado / Lavado</Label>
+                                    <Textarea
+                                        id="cuidado"
+                                        placeholder="Ej. LAVAR SOLO A MANO, NO USAR BLANQUEADOR, SECAR TENDIDO SIN ESCURRIR..."
+                                        className="resize-none"
+                                        value={cuidado}
+                                        onChange={e => setCuidado(e.target.value)}
+                                    />
+                                </div>
+
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-1.5">
+                                            <Video className="w-3.5 h-3.5 text-primary" />
+                                            <Label htmlFor="videoUrl">Video (TikTok, YouTube o MP4)</Label>
+                                        </div>
+                                        {videoUrl.includes("tiktok.com") ? (
+                                            <span className="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
+                                                TikTok detectado
+                                            </span>
+                                        ) : videoUrl.includes("youtube.com") || videoUrl.includes("youtu.be") ? (
+                                            <span className="text-xs font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
+                                                YouTube detectado
+                                            </span>
+                                        ) : null}
+                                    </div>
+                                    <Input
+                                        id="videoUrl"
+                                        placeholder="Ej: https://www.tiktok.com/@usuario/video/12345... o enlace MP4"
+                                        value={videoUrl}
+                                        onChange={e => setVideoUrl(e.target.value)}
+                                    />
+                                    <p className="text-xs text-slate-500">
+                                        Se muestra en la ficha técnica del producto.
+                                    </p>
+                                </div>
+                            </Seccion>
+                        </div>
+
+                        <div className="min-w-0 divide-y divide-slate-300/70 border-t border-slate-300/70 xl:border-t-0">
+                            <Seccion titulo="Precio">
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="price">Precio base (S/) *</Label>
                                     <Input
                                         id="price"
                                         type="number" min="0" step="0.01"
@@ -377,16 +495,10 @@ export const ProductsDashboard = () => {
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label>Descuento</Label>
+                                    <Label htmlFor="descuento">Descuento</Label>
                                     <div className="flex items-center gap-3 h-10">
-                                        <button
-                                            type="button"
-                                            onClick={() => setAplicaDescuento(v => !v)}
-                                            className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${aplicaDescuento ? "bg-primary" : "bg-slate-200"}`}
-                                        >
-                                            <span className={`block h-4 w-4 rounded-full bg-white shadow-lg transition-transform ${aplicaDescuento ? "translate-x-6" : "translate-x-1"}`} />
-                                        </button>
-                                        {!aplicaDescuento && <span className="text-sm text-slate-400">Sin descuento</span>}
+                                        <Switch id="descuento" checked={aplicaDescuento} onCheckedChange={setAplicaDescuento} />
+                                        {!aplicaDescuento && <span className="text-sm text-slate-500">Sin descuento</span>}
                                         {aplicaDescuento && (
                                             <div className="flex items-center gap-2">
                                                 <Select value={tipoDesc} onValueChange={v => setTipoDesc(v as "PORCENTAJE" | "VALOR_FIJO")}>
@@ -417,21 +529,42 @@ export const ProductsDashboard = () => {
                                     </div>
                                 </div>
                             </div>
+                            </Seccion>
 
-                            <div className="space-y-2">
-                                <Label htmlFor="description">Descripción</Label>
-                                <Textarea
-                                    id="description"
-                                    placeholder="Detalla materiales, estilo, corte y características..."
-                                    className="resize-none h-24"
-                                    value={descripcion}
-                                    onChange={e => setDescripcion(e.target.value)}
-                                />
+                            <Seccion titulo="Clasificación">
+                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="categoria">Categoría *</Label>
+                                    <Select value={selectedCategory} onValueChange={v => handleSelectChange(v, "categoria")} disabled={isLoadingCategories}>
+                                        <SelectTrigger id="categoria" className="w-full">
+                                            <SelectValue placeholder={isLoadingCategories ? "Cargando..." : "Selecciona una..."} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {categories.map(cat => (
+                                                <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
+                                            ))}
+                                            <SelectItem value="nueva" className="text-primary font-semibold border-t mt-1">+ Añadir nueva...</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                                <div className="space-y-2">
+                                    <Label htmlFor="marca">Marca *</Label>
+                                    <Select value={selectedBrand} onValueChange={v => handleSelectChange(v, "marca")} disabled={isLoadingBrands}>
+                                        <SelectTrigger id="marca" className="w-full">
+                                            <SelectValue placeholder={isLoadingBrands ? "Cargando..." : "Selecciona una..."} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {brands.map(b => (
+                                                <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>
+                                            ))}
+                                            <SelectItem value="nueva" className="text-primary font-semibold border-t mt-1">+ Añadir nueva...</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
                             </div>
+                            </Seccion>
 
-                            {/* Tallas */}
-                            <div className="pt-4 border-t space-y-3">
-                                <Label className="text-base font-semibold">Tallas Disponibles</Label>
+                            <Seccion titulo="Tallas">
                                 {isLoadingSizes ? (
                                     <p className="text-sm text-slate-500">Cargando tallas...</p>
                                 ) : (
@@ -442,10 +575,11 @@ export const ProductsDashboard = () => {
                                                 <button
                                                     key={s.value}
                                                     type="button"
+                                                    aria-pressed={isSelected}
                                                     onClick={() => toggleTalla(s.label)}
-                                                    className={`px-4 py-2 rounded-full border text-sm font-semibold transition-all ${
+                                                    className={`min-w-11 px-3 py-1.5 rounded-md border text-sm font-semibold transition-colors ${
                                                         isSelected
-                                                            ? "bg-slate-900 text-white border-slate-900 shadow-md scale-105"
+                                                            ? "bg-primary text-primary-foreground border-primary"
                                                             : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"
                                                     }`}
                                                 >
@@ -456,217 +590,49 @@ export const ProductsDashboard = () => {
                                         <button
                                             type="button"
                                             onClick={() => openModal("talla")}
-                                            className="px-4 py-2 rounded-full border border-dashed border-slate-300 text-sm font-semibold text-slate-500 hover:border-primary hover:text-primary transition-colors flex items-center bg-slate-50"
+                                            className="min-w-11 px-3 py-1.5 rounded-md border border-dashed border-slate-300 text-sm font-semibold text-slate-500 hover:border-primary hover:text-primary transition-colors flex items-center"
                                         >
                                             <Plus className="w-4 h-4 mr-1" /> Nueva
                                         </button>
                                     </div>
                                 )}
-                            </div>
+                            </Seccion>
 
-                            {/* Ficha Técnica & Multimedia */}
-                            <div className="pt-5 border-t space-y-4">
-                                <div className="flex items-center gap-2">
-                                    <FileText className="w-4 h-4 text-primary" />
-                                    <Label className="text-base font-semibold">Ficha Técnica & Video Reel</Label>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="modelo" className="text-xs text-slate-600">Modelo / Código de Línea</Label>
-                                        <Input
-                                            id="modelo"
-                                            placeholder="Ej. 9CY734"
-                                            value={modelo}
-                                            onChange={e => setModelo(e.target.value)}
-                                        />
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="entalle" className="text-xs text-slate-600">Entalle</Label>
-                                        <Input
-                                            id="entalle"
-                                            placeholder="Ej. MODERN FIT, SLIM FIT, REGULAR FIT..."
-                                            value={entalle}
-                                            onChange={e => setEntalle(e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="composicion" className="text-xs text-slate-600">Composición</Label>
-                                        <Input
-                                            id="composicion"
-                                            placeholder="Ej. 100% ALGODÓN"
-                                            value={composicion}
-                                            onChange={e => setComposicion(e.target.value)}
-                                        />
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        <Label htmlFor="hechoEn" className="text-xs text-slate-600">Hecho en / Origen</Label>
-                                        <Input
-                                            id="hechoEn"
-                                            placeholder="Ej. PERÚ, R.P.C."
-                                            value={hechoEn}
-                                            onChange={e => setHechoEn(e.target.value)}
-                                        />
-                                    </div>
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <Label htmlFor="cuidado" className="text-xs text-slate-600">Instrucciones de Cuidado / Lavado</Label>
-                                    <Textarea
-                                        id="cuidado"
-                                        placeholder="Ej. LAVAR SOLO A MANO, NO USAR BLANQUEADOR, SECAR TENDIDO SIN ESCURRIR..."
-                                        className="resize-none h-16 text-xs"
-                                        value={cuidado}
-                                        onChange={e => setCuidado(e.target.value)}
-                                    />
-                                </div>
-
-                                <div className="space-y-1.5">
-                                    <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-1.5">
-                                            <Video className="w-3.5 h-3.5 text-primary" />
-                                            <Label htmlFor="videoUrl" className="text-xs text-slate-600">Video Reel (TikTok / Shorts / MP4 URL)</Label>
-                                        </div>
-                                        {videoUrl.includes("tiktok.com") ? (
-                                            <span className="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">
-                                                ✓ TikTok Detectado
-                                            </span>
-                                        ) : videoUrl.includes("youtube.com") || videoUrl.includes("youtu.be") ? (
-                                            <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-full">
-                                                ✓ YouTube Detectado
-                                            </span>
-                                        ) : null}
-                                    </div>
-                                    <Input
-                                        id="videoUrl"
-                                        placeholder="Ej: https://www.tiktok.com/@usuario/video/12345... o enlace MP4"
-                                        value={videoUrl}
-                                        onChange={e => setVideoUrl(e.target.value)}
-                                    />
-                                    <p className="text-[11px] text-slate-400">
-                                        Compatible con videos de TikTok, YouTube (Shorts) y archivos MP4 directos. Se mostrará en la Ficha Técnica.
-                                    </p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    {/* Columna derecha */}
-                    <div className="flex flex-col gap-6 min-h-0">
-                        {/* Colores */}
-                        <Card className="shrink-0">
-                            <CardHeader className="shrink-0 pb-3">
-                                <CardTitle>Paleta de Colores</CardTitle>
-                                <CardDescription>Colores disponibles de la prenda.</CardDescription>
-                            </CardHeader>
-                            <CardContent>
-                                <div className="flex items-start gap-4">
-                                    <div className="flex flex-col items-center gap-2 shrink-0">
-                                        <HexColorPicker color={currentColor} onChange={setCurrentColor} style={{ width: "140px", height: "120px" }} />
-                                        <div className="flex items-center gap-2">
-                                            <div className="w-6 h-6 rounded border border-slate-200" style={{ backgroundColor: currentColor }} />
-                                            <span className="text-xs font-mono text-slate-600">{currentColor.toUpperCase()}</span>
-                                        </div>
-                                        <Button type="button" size="sm" className="w-full" onClick={addColor}>
-                                            <Plus className="w-3 h-3 mr-1" /> Añadir
+                            <Seccion titulo="Colores" detalle={`${selectedColors.length} seleccionados`}>
+                                <div className="flex flex-col sm:flex-row xl:flex-col items-start gap-4">
+                                    <div className="space-y-2 shrink-0">
+                                        <HexColorPicker color={currentColor} onChange={setCurrentColor} style={{ width: "160px", height: "130px" }} />
+                                        <Button type="button" variant="outline" size="sm" className="w-40" onClick={addColor}>
+                                            <span className="w-4 h-4 rounded-sm border border-slate-200" style={{ backgroundColor: currentColor }} />
+                                            Añadir {currentColor.toUpperCase()}
                                         </Button>
                                     </div>
-                                    <div className="flex-1 min-w-0">
-                                        <p className="text-xs font-medium text-slate-500 mb-2">Seleccionados ({selectedColors.length})</p>
-                                        {selectedColors.length === 0 ? (
-                                            <div className="flex items-center justify-center h-16 rounded-md border-2 border-dashed border-slate-200">
-                                                <p className="text-xs text-slate-400">Sin colores</p>
-                                            </div>
-                                        ) : (
-                                            <div className="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
-                                                {selectedColors.map(color => (
-                                                    <div key={color} className="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded px-1.5 py-0.5">
-                                                        <div className="w-3.5 h-3.5 rounded-sm border border-slate-200" style={{ backgroundColor: color }} />
-                                                        <span className="text-xs font-mono">{color.toUpperCase()}</span>
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => quitarColor(color)}
-                                                            className="text-slate-400 hover:text-red-500"
-                                                        >
-                                                            <X className="w-2.5 h-2.5" />
-                                                        </button>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                    </div>
+                                    {selectedColors.length === 0 ? (
+                                        <p className="text-sm text-slate-500">Elige un tono y pulsa Añadir.</p>
+                                    ) : (
+                                        <ul className="flex flex-wrap gap-2 min-w-0">
+                                            {selectedColors.map(color => (
+                                                <li key={color} className="flex items-center gap-2 bg-white border border-slate-200 rounded-md pl-2 pr-1 py-1">
+                                                    <span className="w-4 h-4 rounded-sm border border-slate-200" style={{ backgroundColor: color }} />
+                                                    <span className="text-xs">{color.toUpperCase()}</span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => quitarColor(color)}
+                                                        aria-label={`Quitar color ${color}`}
+                                                        className="p-1 rounded text-slate-500 hover:text-destructive"
+                                                    >
+                                                        <X className="w-3.5 h-3.5" />
+                                                    </button>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    )}
                                 </div>
-                            </CardContent>
-                        </Card>
-
-                        {/* Imágenes */}
-                        <Card className="flex-1 min-h-0">
-                            <CardHeader className="shrink-0 pb-3">
-                                <CardTitle className="text-lg flex items-center gap-2">
-                                    <ImageIcon className="w-5 h-5 text-primary" />
-                                    Imágenes del Producto
-                                </CardTitle>
-                                <CardDescription>Sube hasta 4 imágenes.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="pb-6">
-                                <div className="grid grid-cols-4 gap-3">
-                                    {[0, 1, 2, 3].map(index => (
-                                        <div key={index} className="relative group aspect-square">
-                                            {imagenes[index] ? (
-                                                <div className="w-full h-full rounded-xl overflow-hidden border-2 border-slate-100 shadow-sm relative">
-                                                    <img
-                                                        src={imagenes[index] as string}
-                                                        alt={`Producto ${index + 1}`}
-                                                        className="w-full h-full object-cover"
-                                                    />
-                                                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => setImagenes(prev => { const n = [...prev]; n[index] = null; return n; })}
-                                                            className="p-1.5 bg-white/20 hover:bg-white/40 text-white rounded-full backdrop-blur-sm"
-                                                        >
-                                                            <Trash2 className="w-4 h-4" />
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ) : (
-                                                <label className="w-full h-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-primary/50 transition-all cursor-pointer">
-                                                    <Upload className="w-4 h-4 text-slate-400" />
-                                                    <span className="mt-1 text-[10px] font-medium text-slate-500">Subir</span>
-                                                    <input
-                                                        type="file"
-                                                        className="hidden"
-                                                        accept="image/*"
-                                                        onChange={e => handleImageChange(index, e)}
-                                                    />
-                                                </label>
-                                            )}
-                                        </div>
-                                    ))}
-                                </div>
-                            </CardContent>
-                        </Card>
+                            </Seccion>
+                        </div>
                     </div>
                 </div>
-
-                {/* Botones de acción */}
-                <div className="flex justify-end gap-3 pt-4 mt-2 border-t shrink-0">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        disabled={isSaving}
-                        onClick={isEdit ? () => navigate("/admin/inventory") : resetForm}
-                    >
-                        {isEdit ? "Cancelar" : "Limpiar"}
-                    </Button>
-                    <Button type="submit" disabled={isSaving}>
-                        {isSaving ? "Guardando..." : isEdit ? "Guardar cambios" : "Crear Producto"}
-                    </Button>
-                </div>
             </form>
-        </div>
+        </>
     );
 };

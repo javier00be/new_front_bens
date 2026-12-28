@@ -6,9 +6,11 @@ import { useFavorites } from "@/contexts/FavoritesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
-import logo from "../assets/images/logos/logoHori.webp";
+import logo from "../assets/images/logos/logoTienda.webp";
 import { resolveImage } from "@/lib/image";
-import { PageLoader } from "@/components/shared/PageLoader";
+import { getCategories } from "@/features/erp/products/services/categories.service";
+import { nombreLegible } from "@/lib/categorias";
+import { SkeletonCatalogo, SkeletonFavoritos, SkeletonInicio, SkeletonPago, SkeletonPerfil, SkeletonProducto } from "@/components/store/Skeletons";
 
 // ─── Cart Drawer ───────────────────────────────────────────────────────────────
 
@@ -34,7 +36,7 @@ const CartDrawer = () => {
             )}
 
             {/* Drawer */}
-            <div className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 shadow-2xl flex flex-col transition-transform duration-300 ${isOpen ? "translate-x-0" : "translate-x-full"}`}>
+            <div className={`fixed top-0 right-0 h-full w-full max-w-sm bg-white z-50 flex flex-col transition-[translate,visibility] duration-300 ${isOpen ? "translate-x-0 shadow-2xl" : "invisible translate-x-full"}`}>
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-5 border-b border-slate-100">
                     <div>
@@ -78,8 +80,8 @@ const CartDrawer = () => {
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-semibold text-slate-800 truncate">{item.nombre}</p>
                                     <div className="flex items-center gap-1.5 mt-0.5">
-                                        {item.tallaNombre && <span className="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">{item.tallaNombre}</span>}
-                                        {item.colorNombre && <span className="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">{item.colorNombre}</span>}
+                                        {item.tallaNombre && <span className="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5">{item.tallaNombre}</span>}
+                                        {item.colorNombre && <span className="text-[11px] bg-slate-100 text-slate-600 px-1.5 py-0.5">{item.colorNombre}</span>}
                                     </div>
                                     <div className="flex items-center justify-between mt-2">
                                         <div className="flex items-center gap-1">
@@ -114,7 +116,7 @@ const CartDrawer = () => {
                         <p className="text-xs text-slate-400">Envío y descuentos se calculan al finalizar.</p>
                         <button
                             onClick={handleCheckout}
-                            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-semibold py-3 rounded-full transition-colors text-sm"
+                            className="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-3 transition-colors text-sm"
                         >
                             Finalizar compra
                         </button>
@@ -145,7 +147,7 @@ const getPrecioFinal = (p: Product): number => {
 
 // ─── GlobalSearchBar ──────────────────────────────────────────────────────────
 
-const GlobalSearchBar = ({ mobile = false, onCloseMobile }: { mobile?: boolean; onCloseMobile?: () => void }) => {
+const GlobalSearchBar = ({ mobile = false, claro = false, onCloseMobile }: { mobile?: boolean; claro?: boolean; onCloseMobile?: () => void }) => {
     const [query, setQuery] = useState("");
     const [isOpen, setIsOpen] = useState(false);
     const [products, setProducts] = useState<Product[]>([]);
@@ -220,7 +222,7 @@ const GlobalSearchBar = ({ mobile = false, onCloseMobile }: { mobile?: boolean; 
     };
 
     return (
-        <div ref={containerRef} className={`relative ${mobile ? "w-full" : "w-full max-w-xs lg:max-w-sm"}`}>
+        <div ref={containerRef} className={`relative ${mobile ? "w-full" : "w-full"}`}>
             <form onSubmit={handleSubmit} className="relative">
                 <input
                     type="text"
@@ -233,9 +235,10 @@ const GlobalSearchBar = ({ mobile = false, onCloseMobile }: { mobile?: boolean; 
                         if (query.trim()) setIsOpen(true);
                     }}
                     placeholder="Buscar prendas, categorías..."
-                    className="w-full pl-9 pr-8 py-2 text-xs bg-slate-100/90 hover:bg-slate-100 focus:bg-white rounded-full border border-slate-200 focus:border-slate-400 focus:outline-none transition-all text-slate-800 placeholder:text-slate-400 shadow-2xs"
+                    aria-label="Buscar prendas"
+                    className={`w-full pl-9 pr-8 py-2 text-sm transition-colors ${claro ? "bg-white/20 text-white placeholder:text-white/80" : "bg-slate-100 text-slate-900 placeholder:text-slate-500"}`}
                 />
-                <Search size={14} className="absolute left-3 top-2.5 text-slate-400 pointer-events-none" />
+                <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 {query && (
                     <button
                         type="button"
@@ -380,161 +383,117 @@ const Navbar = () => {
     const [scrolled,  setScrolled]  = useState(false);
     const [menuOpen,  setMenuOpen]  = useState(false);
     const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+    const [categorias, setCategorias] = useState<{ id: number; nombre: string }[] | null>(null);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 20);
-        window.addEventListener("scroll", onScroll);
+        window.addEventListener("scroll", onScroll, { passive: true });
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-    const isHome = location.pathname === "/";
-    // Hero is light beige (#f5f0eb) — always use dark text/logo; only go transparent bg on homepage before scroll
-    const navBg = scrolled || !isHome ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-slate-100" : "bg-white/80 backdrop-blur-sm";
+    useEffect(() => { getCategories().then(setCategorias).catch(() => setCategorias([])); }, []);
 
-    const links = [
-        { label: "Inicio",      to: "/"        },
-        { label: "Catálogo",    to: "/catalog"  },
-        { label: "Nosotros",    to: "/#about"   },
+    // Sobre la portada el encabezado es transparente con texto blanco
+    const claro = location.pathname === "/" && !scrolled && !menuOpen && !mobileSearchOpen;
+
+    const enCatalogo = location.pathname === "/catalog";
+    const params = new URLSearchParams(location.search);
+    const secciones = [
+        { label: "Novedades", to: "/catalog?sort=newest", activo: enCatalogo && params.get("sort") === "newest" },
+        ...(categorias ?? []).map(c => ({
+            label: nombreLegible(c.nombre),
+            to: `/catalog?categoria=${c.id}`,
+            activo: enCatalogo && params.get("categoria") === String(c.id),
+        })),
+        { label: "Ofertas", to: "/catalog?ofertas=true", activo: enCatalogo && params.get("ofertas") === "true" },
     ];
 
+    const icono = "relative w-10 h-10 flex items-center justify-center transition-opacity hover:opacity-60";
+    const contador = `absolute top-0.5 right-0 min-w-4 h-4 px-1 text-[10px] font-medium flex items-center justify-center ${claro ? "bg-white text-slate-900" : "bg-slate-900 text-white"}`;
+
     return (
-        <header className={`fixed top-0 left-0 right-0 z-30 transition-all duration-300 ${navBg}`}>
-            <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
-                {/* Logo */}
-                <Link to="/" className="shrink-0">
-                    <img src={logo} alt="Bens" className="h-10 w-auto object-contain" />
+        <header className={`fixed top-0 left-0 right-0 z-30 transition-colors duration-300 ${claro ? "text-white" : "bg-white text-slate-900 border-b border-slate-300"}`}>
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4 lg:gap-8">
+                <Link to="/" className="shrink-0" aria-label="Bensam, ir al inicio">
+                    <img src={logo} alt="Bensam" className={`h-9 w-auto ${claro ? "invert" : ""}`} />
                 </Link>
 
-                {/* Links — desktop */}
-                <nav className="hidden md:flex items-center gap-6">
-                    {links.map(l => (
-                        <Link key={l.to} to={l.to} className="text-xs font-semibold uppercase tracking-widest transition-colors text-slate-500 hover:text-slate-800">
-                            {l.label}
-                        </Link>
-                    ))}
+                <nav className="hidden md:flex items-center gap-6 text-sm">
+                    <Link to="/" className={location.pathname === "/" ? "font-medium" : "opacity-70 hover:opacity-100"}>Inicio</Link>
+                    <Link to="/catalog" className={enCatalogo ? "font-medium" : "opacity-70 hover:opacity-100"}>Catálogo</Link>
                 </nav>
 
-                {/* Global Search Bar — desktop */}
-                <div className="hidden md:block flex-1 max-w-sm mx-2">
-                    <GlobalSearchBar />
+                <div className="hidden md:block flex-1 max-w-sm">
+                    <GlobalSearchBar claro={claro} />
                 </div>
 
-                {/* Actions */}
-                <div className="flex items-center gap-2">
-                    {/* Mobile search toggle */}
-                    <button
-                        onClick={() => setMobileSearchOpen(v => !v)}
-                        className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-slate-100 text-slate-600"
-                        title="Buscar prendas"
-                    >
-                        <Search className="w-4 h-4" />
+                <div className="ml-auto flex items-center gap-1">
+                    <button type="button" onClick={() => setMobileSearchOpen(v => !v)} aria-label="Buscar prendas" aria-expanded={mobileSearchOpen} className={`md:hidden ${icono}`}>
+                        <Search size={20} strokeWidth={1.5} />
                     </button>
-
-                    {/* Favorites */}
-                    <Link
-                        to="/favorites"
-                        className="relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-rose-50 text-slate-600 hover:text-rose-500"
-                        title="Mis Favoritos"
-                    >
-                        <Heart className={`w-4 h-4 transition-transform hover:scale-110 ${favCount > 0 ? "fill-rose-500 text-rose-500" : ""}`} />
-                        {favCount > 0 && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center shadow-sm">
-                                {favCount > 9 ? "9+" : favCount}
-                            </span>
-                        )}
+                    <Link to="/favorites" aria-label={`Favoritos (${favCount})`} title="Favoritos" className={icono}>
+                        <Heart size={20} strokeWidth={1.5} />
+                        {favCount > 0 && <span className={contador}>{favCount > 9 ? "9+" : favCount}</span>}
                     </Link>
-
-                    {/* Cart */}
-                    <button
-                        onClick={() => setIsOpen(true)}
-                        className="relative w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-slate-100 text-slate-600"
-                    >
-                        <ShoppingCart className="w-4 h-4" />
-                        {count > 0 && (
-                            <span className="absolute -top-1 -right-1 w-4 h-4 bg-slate-900 text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                                {count > 9 ? "9+" : count}
-                            </span>
-                        )}
+                    <button type="button" onClick={() => setIsOpen(true)} aria-label={`Carrito (${count})`} title="Carrito" className={icono}>
+                        <ShoppingCart size={20} strokeWidth={1.5} />
+                        {count > 0 && <span className={contador}>{count > 9 ? "9+" : count}</span>}
                     </button>
 
-                    {/* Auth */}
                     {user ? (
-                        <div className="flex items-center gap-1.5">
-                            <Link
-                                to="/profile"
-                                className="flex items-center gap-2 px-2.5 py-1.5 rounded-full border border-slate-200/90 hover:border-slate-300 hover:bg-slate-50 transition-all text-xs font-semibold text-slate-800"
-                                title="Mi Perfil y Direcciones"
-                            >
-                                <div className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center text-[11px] font-bold uppercase">
-                                    {user.correo[0]}
-                                </div>
-                                <span className="hidden sm:inline max-w-[100px] truncate">
-                                    {user.correo.split("@")[0]}
-                                </span>
+                        <>
+                            <Link to="/profile" title={user.correo} className="hidden sm:flex items-center gap-2 ml-2 px-4 h-9 border border-current text-sm transition-opacity hover:opacity-60 btn-tienda">
+                                <User size={16} strokeWidth={1.5} /> Mi cuenta
                             </Link>
-                            <button
-                                onClick={logout}
-                                className="w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-rose-50 text-slate-500 hover:text-rose-600"
-                                title="Cerrar sesión"
-                            >
-                                <LogOut className="w-4 h-4" />
+                            <button type="button" onClick={logout} aria-label="Cerrar sesión" title="Cerrar sesión" className={`hidden sm:flex ${icono}`}>
+                                <LogOut size={18} strokeWidth={1.5} />
                             </button>
-                        </div>
+                        </>
                     ) : (
-                        <Link
-                            to="/login"
-                            className="hidden sm:flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full bg-slate-900 text-white hover:bg-slate-800 transition-colors"
-                        >
-                            <User className="w-3.5 h-3.5" /> Ingresar
+                        <Link to="/login" className="hidden sm:flex items-center ml-2 px-5 h-9 border border-current text-sm transition-opacity hover:opacity-60 btn-tienda">
+                            Ingresar
                         </Link>
                     )}
 
-                    {/* Mobile menu */}
-                    <button
-                        onClick={() => setMenuOpen(v => !v)}
-                        className="md:hidden w-9 h-9 rounded-xl flex items-center justify-center transition-colors hover:bg-slate-100 text-slate-600"
-                    >
-                        <Menu className="w-4 h-4" />
+                    <button type="button" onClick={() => setMenuOpen(v => !v)} aria-label="Menú" aria-expanded={menuOpen} className={`md:hidden ${icono}`}>
+                        {menuOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}
                     </button>
                 </div>
             </div>
 
-            {/* Mobile search bar dropdown */}
+            {/* Segunda fila: categorías */}
+            <nav aria-label="Categorías" className="hidden md:block max-w-7xl mx-auto px-6">
+                <ul className="h-11 flex items-center gap-7 overflow-x-auto whitespace-nowrap text-sm [scrollbar-width:none]">
+                    {categorias === null ? Array.from({ length: 7 }, (_, i) => (
+                        <li key={i} aria-hidden="true" className="h-3 w-16 animate-pulse bg-current opacity-20" />
+                    )) : secciones.map(s => (
+                        <li key={s.to}>
+                            <Link to={s.to} aria-current={s.activo ? "page" : undefined} className={s.activo ? "font-medium underline underline-offset-8" : "opacity-70 hover:opacity-100"}>{s.label}</Link>
+                        </li>
+                    ))}
+                </ul>
+            </nav>
+
             {mobileSearchOpen && (
-                <div className="md:hidden bg-white border-t border-slate-100 px-6 py-3 shadow-md animate-in slide-in-from-top-2 duration-150">
+                <div className="md:hidden border-t border-slate-200 px-4 py-3">
                     <GlobalSearchBar mobile onCloseMobile={() => setMobileSearchOpen(false)} />
                 </div>
             )}
 
-            {/* Mobile menu */}
             {menuOpen && (
-                <div className="md:hidden bg-white border-t border-slate-100 px-6 py-4 space-y-2">
-                    {links.map(l => (
-                        <Link key={l.to} to={l.to} onClick={() => setMenuOpen(false)} className="block py-2 text-sm font-semibold text-slate-700 hover:text-slate-900">
-                            {l.label}
-                        </Link>
+                <nav className="md:hidden border-t border-slate-200 px-4 py-2 max-h-[calc(100vh-4rem)] overflow-y-auto" onClick={() => setMenuOpen(false)}>
+                    {[{ label: "Todo el catálogo", to: "/catalog" }, ...secciones].map(s => (
+                        <Link key={s.to} to={s.to} className="block py-3 text-base border-b border-slate-200">{s.label}</Link>
                     ))}
-                    <Link to="/favorites" onClick={() => setMenuOpen(false)} className="flex items-center justify-between py-2 text-sm font-semibold text-slate-700 hover:text-rose-600">
-                        <span className="flex items-center gap-2">
-                            <Heart className={`w-4 h-4 ${favCount > 0 ? "fill-rose-500 text-rose-500" : ""}`} />
-                            Mis Favoritos
-                        </span>
-                        {favCount > 0 && (
-                            <span className="text-xs bg-rose-100 text-rose-600 font-bold px-2 py-0.5 rounded-full">
-                                {favCount}
-                            </span>
-                        )}
-                    </Link>
                     {user ? (
-                        <Link to="/profile" onClick={() => setMenuOpen(false)} className="block py-2 text-sm font-semibold text-slate-900">
-                            Mi Perfil & Direcciones
-                        </Link>
+                        <>
+                            <Link to="/profile" className="block py-3 text-base border-b border-slate-200">Mi cuenta</Link>
+                            <button type="button" onClick={logout} className="block w-full text-left py-3 text-base text-slate-600">Cerrar sesión</button>
+                        </>
                     ) : (
-                        <Link to="/login" onClick={() => setMenuOpen(false)} className="block py-2 text-sm font-semibold text-indigo-600">
-                            Iniciar sesión
-                        </Link>
+                        <Link to="/login" className="block py-3 text-base font-medium">Ingresar</Link>
                     )}
-                </div>
+                </nav>
             )}
         </header>
     );
@@ -542,52 +501,78 @@ const Navbar = () => {
 
 // ─── Footer ───────────────────────────────────────────────────────────────────
 
+const COLUMNAS_PIE = [
+    { titulo: "Tienda", enlaces: [["Catálogo", "/catalog"], ["Novedades", "/catalog?sort=newest"], ["Ofertas", "/catalog?ofertas=true"]] },
+    { titulo: "Mi cuenta", enlaces: [["Mis pedidos", "/profile"], ["Favoritos", "/favorites"]] },
+];
+
 const Footer = () => (
-    <footer className="bg-slate-900 text-white">
-        <div className="max-w-7xl mx-auto px-6 py-12">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-10">
-                <div className="md:col-span-2">
-                    <img src={logo} alt="Bens" className="h-10 w-auto brightness-0 invert mb-4" />
-                    <p className="text-slate-400 text-sm leading-relaxed max-w-xs">
+    <footer className="bg-white text-slate-900 border-t border-slate-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-14 pb-8">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-10 mb-12">
+                <div className="col-span-2">
+                    <img src={logo} alt="Bensam" className="h-11 w-auto mb-5" />
+                    <p className="text-slate-600 text-sm leading-relaxed max-w-xs">
                         Moda textil de calidad con propósito. Diseñada para quienes buscan expresar lo que llevan dentro.
                     </p>
                 </div>
-                <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Tienda</p>
-                    <div className="space-y-2">
-                        {["Catálogo", "Novedades", "Ofertas"].map(l => (
-                            <Link key={l} to="/catalog" className="block text-sm text-slate-400 hover:text-white transition-colors">{l}</Link>
-                        ))}
+                {COLUMNAS_PIE.map(({ titulo, enlaces }) => (
+                    <div key={titulo}>
+                        <p className="text-sm font-semibold mb-4">{titulo}</p>
+                        <ul className="space-y-2.5 text-sm text-slate-600">
+                            {enlaces.map(([texto, to]) => (
+                                <li key={to}><Link to={to} className="hover:text-slate-900 hover:underline underline-offset-4">{texto}</Link></li>
+                            ))}
+                        </ul>
                     </div>
-                </div>
-                <div>
-                    <p className="text-xs font-bold uppercase tracking-widest text-slate-400 mb-4">Ayuda</p>
-                    <div className="space-y-2">
-                        {["Mis pedidos", "Devoluciones", "Contacto"].map(l => (
-                            <span key={l} className="block text-sm text-slate-400">{l}</span>
-                        ))}
-                    </div>
-                </div>
+                ))}
             </div>
-            <div className="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
-                <p className="text-xs text-slate-500">&copy; {new Date().getFullYear()} Bens. Todos los derechos reservados.</p>
-                <p className="text-xs text-slate-600">Hecho en Perú 🇵🇪</p>
-            </div>
+            <p className="border-t border-slate-200 pt-6 text-center text-xs text-slate-600">
+                &copy; {new Date().getFullYear()} Bensam. Todos los derechos reservados. Hecho en Perú.
+            </p>
         </div>
     </footer>
 );
 
+// Skeleton de cada pantalla mientras se descarga su código
+const skeletonDe = (ruta: string) => {
+    if (ruta === "/") return <SkeletonInicio />;
+    if (ruta.startsWith("/product/")) return <SkeletonProducto />;
+    if (ruta === "/checkout") return <SkeletonPago />;
+    if (ruta === "/profile" || ruta === "/perfil") return <SkeletonPerfil />;
+    if (ruta === "/favorites" || ruta === "/favoritos") return <SkeletonFavoritos />;
+    return <SkeletonCatalogo />;
+};
+
 // ─── Layout ───────────────────────────────────────────────────────────────────
 
-export const StoreLayout = () => (
-    <div className="store min-h-screen flex flex-col">
-        <Navbar />
-        <CartDrawer />
-        <main className="flex-1">
-            <Suspense fallback={<PageLoader />}>
-                <Outlet />
-            </Suspense>
-        </main>
-        <Footer />
-    </div>
-);
+export const StoreLayout = () => {
+    const { pathname } = useLocation();
+
+    // Con la página ya visible, adelanta la descarga de las siguientes más probables
+    useEffect(() => {
+        const t = setTimeout(() => {
+            Promise.all([
+                import("@/pages/ecommerce/CatalogPage"),
+                import("@/pages/ecommerce/ProductPage"),
+                import("@/pages/ecommerce/FavoritesPage"),
+                import("@/pages/ecommerce/CheckoutPage"),
+            ]).catch(() => {});
+        }, 1500);
+        return () => clearTimeout(t);
+    }, []);
+
+    return (
+        <div className="store min-h-screen flex flex-col bg-white">
+            <Navbar />
+            <CartDrawer />
+            {/* La portada va debajo del encabezado; el resto deja sitio a la fila de categorías */}
+            <main className={`flex-1 ${pathname === "/" ? "" : "md:pt-11"}`}>
+                <Suspense fallback={skeletonDe(pathname)}>
+                    <Outlet />
+                </Suspense>
+            </main>
+            <Footer />
+        </div>
+    );
+};

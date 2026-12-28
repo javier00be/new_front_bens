@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-    /* Tipografía de la tienda: Archivo, con ancho variable para titulares condensados */
-    --font-brand: "Archivo", ui-sans-serif, system-ui, sans-serif;
+    /* Tipografía de la tienda */
+    --font-brand: "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme inline {
@@ -130,23 +130,47 @@
 /* ── Tienda: detalles de marca ─────────────────────────────────────────── */
 .store {
   font-family: var(--font-brand);
+  /* Fotos y paneles rectos: anula los rounded-* (rounded-full solo en radios, puntos y cargas) */
+  --radius: -16px;
+  /* Blanco y negro: el azul grisáceo y el índigo pasan a neutros */
+  --color-slate-50: #f7f7f7;
+  --color-slate-100: #efefef;
+  --color-slate-200: #dedede;
+  --color-slate-300: #c4c4c4;
+  --color-slate-400: #767676;
+  --color-slate-500: #666;
+  --color-slate-600: #525252;
+  --color-slate-700: #3a3a3a;
+  --color-slate-800: #222;
+  --color-slate-900: #0a0a0a;
+  --color-slate-950: #000;
+  /* Un solo rojo para ofertas y favoritos */
+  --color-rose-500: var(--color-red-600);
+  --color-rose-600: var(--color-red-600);
+  --color-indigo-400: #767676;
+  --color-indigo-500: #3a3a3a;
+  --color-indigo-600: #0a0a0a;
+  --color-indigo-700: #3a3a3a;
   -webkit-font-smoothing: antialiased;
 }
 .store ::selection {
-  background: #0f172a;
+  background: #0a0a0a;
   color: #fff;
 }
-/* Titulares condensados, como en las etiquetas y banners de la marca */
+/* Curva leve de botones y campos. Se cambia aquí para toda la tienda.
+   Las pestañas subrayadas (border-b) quedan fuera. */
+.store :is(button, input, textarea, select):not([class*="border-b"], [type="checkbox"], [type="radio"]),
+.store .btn-tienda {
+  border-radius: 6px;
+}
+
+/* Titulares grandes de la tienda */
 .store .display {
-  font-family: var(--font-brand);
-  font-stretch: 75%;
-  font-variation-settings: "wdth" 75;
-  text-transform: uppercase;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
 }
 /* Foco visible al navegar con teclado */
 .store :where(a, button, input, select, textarea):focus-visible {
-  outline: 2px solid #0f172a;
+  outline: 2px solid #0a0a0a;
   outline-offset: 2px;
 }
 /* Respeta a quien prefiere menos movimiento */
@@ -156,4 +180,55 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── ERP: tema propio ──────────────────────────────────────────────────────
+   ERPLayout pone la clase "erp" en <body>, así también llega a diálogos y menús.
+   Redefine índigo y los grises oscuros solo dentro del ERP; la tienda no cambia. */
+.erp {
+  --font-erp: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --radius: 0.5rem;
+  --background: #fafafb;
+  --foreground: #1f2a56;
+  --card-foreground: #1f2a56;
+  --popover-foreground: #1f2a56;
+  --primary: #3b62f6;
+  --primary-foreground: #fff;
+  --accent: #eef2ff;
+  --accent-foreground: #2c4fd8;
+  --muted-foreground: #5f6785;
+  --border: #e6e8f0;
+  --input: #d9dce8;
+  --ring: #7391ff;
+  --color-indigo-50: #eef2ff;
+  --color-indigo-100: #e0e8ff;
+  --color-indigo-200: #c7d5ff;
+  --color-indigo-300: #a3b8ff;
+  --color-indigo-400: #7391ff;
+  --color-indigo-500: #5078fb;
+  --color-indigo-600: #3b62f6;
+  --color-indigo-700: #2c4fd8;
+  --color-indigo-800: #2742ad;
+  --color-indigo-900: #1f347f;
+  --color-indigo-950: #141f4d;
+  --color-slate-500: #5f6785;
+  --color-slate-600: #4a5274;
+  --color-slate-700: #363f66;
+  --color-slate-800: #1f2a56;
+  --color-slate-900: #17204a;
+  font-family: var(--font-erp);
+}
+/* Tarjetas planas: borde fino, sin sombra */
+.erp [data-slot="card"] {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+/* ERP más compacto: rem reduce a la vez letra, espacios y controles.
+   Los dos tamaños menores bajan menos, para que sigan siendo legibles. */
+html:has(> body.erp) {
+  font-size: 14px;
+}
+.erp {
+  --text-xs: 0.825rem;
+  --text-sm: 0.9rem;
 }

@@ -6,6 +6,7 @@ import {
     CardTitle,
     CardDescription,
 } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -20,13 +21,15 @@ import {
     ArrowUp,
     ArrowDown,
     Image as ImageIcon,
-    LayoutTemplate,
     Layers,
     Sparkles,
     Upload,
     X,
     Truck,
     Flame,
+    Scissors,
+    Star,
+    Percent,
     ShoppingBag,
 } from "lucide-react";
 import { sileo } from "sileo";
@@ -39,10 +42,13 @@ import {
     updateSectionsConfig,
 } from "../services/banners.service";
 import type { BannerItem, SectionsConfig } from "../types/Banner.type";
+import { ContenidoInicioPanel } from "./ContenidoInicioPanel";
 import { HomeBlocksPanel } from "./HomeBlocksPanel";
 
 export const BannersDashboard = () => {
-  const [activeTab, setActiveTab] = useState<"banners" | "sections" | "blocks">("banners");
+  const [activeTab, setActiveTab] = useState<"banners" | "sections" | "blocks" | "contenido">(
+    () => (new URLSearchParams(window.location.search).get("tab") === "contenido" ? "contenido" : "banners"),
+  );
 
   // Banners state
   const [banners, setBanners] = useState<BannerItem[]>([]);
@@ -53,8 +59,12 @@ export const BannersDashboard = () => {
     hero: true,
     beneficios: true,
     categorias: true,
+    descuentos: true,
+    topVentas: true,
     masVendidos: true,
-    bannerPromo: true,
+    look: true,
+    taller: true,
+    resenas: true,
   });
   const [savingSections, setSavingSections] = useState(false);
 
@@ -278,38 +288,23 @@ export const BannersDashboard = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-12">
+    <div className="space-y-6 pb-12">
       {/* ── Encabezado Principal ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
-              <LayoutTemplate size={22} />
-            </span>
-            <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-              Personalización de Tienda & Banners
-            </h1>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-500">
-            Administra el carrusel principal rotativo, añade imágenes de campaña y controla qué secciones mostrar a tus clientes.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-auto">
-          {activeTab === "banners" && (
-            <Button
-              onClick={handleOpenCreate}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-xl flex items-center gap-2 shadow-xs cursor-pointer"
-            >
+      <PageHeader
+        title="Banners e inicio"
+        description="Administra el carrusel, los anuncios y las secciones que ven tus clientes en la tienda."
+        action={
+          activeTab === "banners" && (
+            <Button onClick={handleOpenCreate}>
               <Plus size={16} />
-              Nuevo Banner
+              Nuevo banner
             </Button>
-          )}
-        </div>
-      </div>
+          )
+        }
+      />
 
       {/* ── Pestañas de Navegación ── */}
-      <div className="flex border-b border-slate-200 gap-4">
+      <div className="flex border-b border-slate-200 gap-4 overflow-x-auto whitespace-nowrap">
         <button
           type="button"
           onClick={() => setActiveTab("banners")}
@@ -350,6 +345,19 @@ export const BannersDashboard = () => {
         >
           <Truck size={16} />
           Anuncios y Beneficios
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTab("contenido")}
+          className={`pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border-b-2 cursor-pointer ${
+            activeTab === "contenido"
+              ? "border-indigo-600 text-indigo-600"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Scissors size={16} />
+          Look y taller
         </button>
       </div>
 
@@ -510,6 +518,7 @@ export const BannersDashboard = () => {
       {/* ── TAB 2: GESTOR DE SECCIONES DE INICIO ──                             */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       {activeTab === "blocks" && <HomeBlocksPanel />}
+      {activeTab === "contenido" && <ContenidoInicioPanel />}
 
       {activeTab === "sections" && (
         <Card className="rounded-2xl border-slate-200">
@@ -591,7 +600,30 @@ export const BannersDashboard = () => {
               />
             </div>
 
-            {/* 4. Más Vendidos */}
+            {/* 4. Mejores descuentos */}
+            <div className="flex items-center justify-between pt-4">
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 rounded-xl bg-rose-50 text-rose-600 mt-0.5">
+                  <Percent size={18} />
+                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Mejores descuentos
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Prendas con descuento, de la mayor rebaja a la menor.
+                  </p>
+                </div>
+              </div>
+              <Switch
+                checked={sections.descuentos}
+                onCheckedChange={(val) =>
+                  setSections((prev) => ({ ...prev, descuentos: val }))
+                }
+              />
+            </div>
+
+            {/* 5. Más vendidos */}
             <div className="flex items-center justify-between pt-4">
               <div className="flex items-start gap-3">
                 <span className="p-2.5 rounded-xl bg-rose-50 text-rose-600 mt-0.5">
@@ -599,10 +631,33 @@ export const BannersDashboard = () => {
                 </span>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">
-                    Productos Destacados & Tendencias
+                    Más vendidos
                   </h4>
                   <p className="text-xs text-slate-500">
-                    Galería con las prendas más populares listas para agregar al carrito o comprar.
+                    Prendas con más unidades pedidas, sin contar pedidos cancelados.
+                  </p>
+                </div>
+              </div>
+              <Switch
+                checked={sections.topVentas}
+                onCheckedChange={(val) =>
+                  setSections((prev) => ({ ...prev, topVentas: val }))
+                }
+              />
+            </div>
+
+            {/* 6. Nueva colección */}
+            <div className="flex items-center justify-between pt-4">
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 rounded-xl bg-rose-50 text-rose-600 mt-0.5">
+                  <Flame size={18} />
+                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Nueva colección
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Galería con las pestañas Destacados y Nuevos.
                   </p>
                 </div>
               </div>
@@ -614,25 +669,71 @@ export const BannersDashboard = () => {
               />
             </div>
 
-            {/* 5. Banner Promocional */}
+            {/* Completa tu look */}
             <div className="flex items-center justify-between pt-4">
               <div className="flex items-start gap-3">
                 <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600 mt-0.5">
-                  <ImageIcon size={18} />
+                  <ShoppingBag size={18} />
                 </span>
                 <div>
                   <h4 className="text-sm font-bold text-slate-900">
-                    Banner Promocional Intermedio
+                    Completa tu look
                   </h4>
                   <p className="text-xs text-slate-500">
-                    Franja publicitaria horizontal de media página para campañas y ofertas de temporada.
+                    Foto de un conjunto con sus prendas. Se edita en la pestaña Look y taller.
                   </p>
                 </div>
               </div>
               <Switch
-                checked={sections.bannerPromo}
+                checked={sections.look}
                 onCheckedChange={(val) =>
-                  setSections((prev) => ({ ...prev, bannerPromo: val }))
+                  setSections((prev) => ({ ...prev, look: val }))
+                }
+              />
+            </div>
+
+            {/* Hecho en nuestro taller */}
+            <div className="flex items-center justify-between pt-4">
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600 mt-0.5">
+                  <Scissors size={18} />
+                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Hecho en nuestro taller
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Foto o video de tu confección. Se edita en la pestaña Look y taller.
+                  </p>
+                </div>
+              </div>
+              <Switch
+                checked={sections.taller}
+                onCheckedChange={(val) =>
+                  setSections((prev) => ({ ...prev, taller: val }))
+                }
+              />
+            </div>
+
+            {/* Lo que dicen nuestros clientes */}
+            <div className="flex items-center justify-between pt-4">
+              <div className="flex items-start gap-3">
+                <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600 mt-0.5">
+                  <Star size={18} />
+                </span>
+                <div>
+                  <h4 className="text-sm font-bold text-slate-900">
+                    Lo que dicen nuestros clientes
+                  </h4>
+                  <p className="text-xs text-slate-500">
+                    Últimas reseñas de clientes que compraron. Aparece cuando hay al menos una.
+                  </p>
+                </div>
+              </div>
+              <Switch
+                checked={sections.resenas}
+                onCheckedChange={(val) =>
+                  setSections((prev) => ({ ...prev, resenas: val }))
                 }
               />
             </div>

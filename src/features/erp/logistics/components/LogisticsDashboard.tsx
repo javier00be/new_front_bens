@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
@@ -195,32 +196,27 @@ export const LogisticsDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-violet-900 via-violet-800 to-purple-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(167,139,250,0.2),transparent_60%)]" />
-                <div className="relative">
-                    <p className="text-violet-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                    <h1 className="text-2xl font-bold text-white">Logística</h1>
-                    <p className="text-violet-200/70 text-sm mt-1">Gestiona el despacho y entrega de pedidos pagados.</p>
-                </div>
-            </div>
+            <PageHeader
+                title="Logística"
+                description="Gestiona el despacho y entrega de pedidos pagados."
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { label: "Por despachar", value: pending.length,    color: "amber",   bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
-                    { label: "En camino",     value: enCamino.length,   color: "violet",  bg: "bg-violet-50",  icon: <Truck className="w-4 h-4 text-violet-700" /> },
-                    { label: "Entregados",    value: entregados.length, color: "emerald", bg: "bg-emerald-50", icon: <PackageCheck className="w-4 h-4 text-emerald-700" /> },
-                ].map(({ label, value, color, bg, icon }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    { label: "Por despachar", value: pending.length,   bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
+                    { label: "En camino",     value: enCamino.length,  bg: "bg-violet-50",  icon: <Truck className="w-4 h-4 text-violet-700" /> },
+                    { label: "Entregados",    value: entregados.length,bg: "bg-emerald-50", icon: <PackageCheck className="w-4 h-4 text-emerald-700" /> },
+                ].map(({ label, value, bg, icon }) => (
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -229,8 +225,8 @@ export const LogisticsDashboard = () => {
             </div>
 
             {/* Pendientes de despacho */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Pendientes de Despacho</CardTitle>
@@ -265,7 +261,7 @@ export const LogisticsDashboard = () => {
                                     action={
                                         <button
                                             onClick={() => setDispatchingId(o.id)}
-                                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white transition-colors"
+                                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
                                         >
                                             <Truck className="w-3.5 h-3.5" /> Despachar
                                             <ChevronRight className="w-3 h-3" />
@@ -279,8 +275,8 @@ export const LogisticsDashboard = () => {
             </Card>
 
             {/* En tránsito y entregados */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">En Tránsito y Entregados</CardTitle>

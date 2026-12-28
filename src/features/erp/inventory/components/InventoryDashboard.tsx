@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo, Fragment } from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
@@ -435,93 +436,82 @@ export const InventoryDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.3),transparent_60%)]" />
-                <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-indigo-500/40 to-transparent" />
-                <div className="relative flex items-center justify-between">
-                    <div>
-                        <p className="text-indigo-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Inventario</h1>
-                        <p className="text-slate-400 text-sm mt-1">
-                            Selecciona un producto para ver y gestionar su stock por talla y color
-                        </p>
-                    </div>
-                    <Button asChild className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm transition-all">
+            <PageHeader
+                title="Inventario"
+                description="Selecciona un producto para ver y gestionar su stock por talla y color"
+                action={
+                    <Button asChild>
                         <Link to="/admin/products">
                             <Plus className="w-4 h-4 mr-2" /> Agregar Producto
                         </Link>
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-4">
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card className="overflow-hidden py-0">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-indigo-500 to-violet-600 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total productos</p>
+                                    <p className="text-sm font-medium text-slate-600">Total productos</p>
                                     <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
                                         <Layers className="w-4 h-4 text-indigo-700" />
                                     </div>
                                 </div>
-                                <p className="text-3xl font-bold text-indigo-700 tabular-nums">{totalProductos}</p>
+                                <p className="text-3xl font-semibold text-slate-800 tabular-nums">{totalProductos}</p>
                                 <p className="text-xs text-slate-400 mt-1">en catálogo</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <Card className="overflow-hidden py-0">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-emerald-500 to-teal-600 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Con tallas</p>
+                                    <p className="text-sm font-medium text-slate-600">Con tallas</p>
                                     <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
                                         <Package2 className="w-4 h-4 text-emerald-700" />
                                     </div>
                                 </div>
-                                <p className="text-3xl font-bold text-emerald-700 tabular-nums">{conTallas}</p>
+                                <p className="text-3xl font-semibold text-slate-800 tabular-nums">{conTallas}</p>
                                 <p className="text-xs text-slate-400 mt-1">tienen tallas asignadas</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <Card className="overflow-hidden py-0">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-amber-500 to-orange-500 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Con colores</p>
+                                    <p className="text-sm font-medium text-slate-600">Con colores</p>
                                     <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
                                         <TrendingDown className="w-4 h-4 text-amber-700" />
                                     </div>
                                 </div>
-                                <p className="text-3xl font-bold text-amber-700 tabular-nums">{conColores}</p>
+                                <p className="text-3xl font-semibold text-slate-800 tabular-nums">{conColores}</p>
                                 <p className="text-xs text-slate-400 mt-1">tienen colores asignados</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <Card className="overflow-hidden py-0">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-rose-500 to-pink-600 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Sin variantes</p>
+                                    <p className="text-sm font-medium text-slate-600">Sin variantes</p>
                                     <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center">
                                         <AlertTriangle className="w-4 h-4 text-rose-700" />
                                     </div>
                                 </div>
-                                <p className="text-3xl font-bold text-rose-700 tabular-nums">{sinVariantes}</p>
+                                <p className="text-3xl font-semibold text-slate-800 tabular-nums">{sinVariantes}</p>
                                 <p className="text-xs text-slate-400 mt-1">sin talla ni color</p>
                             </div>
                         </div>
@@ -530,8 +520,8 @@ export const InventoryDashboard = () => {
             </div>
 
             {/* Tabla de productos */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-sm">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />

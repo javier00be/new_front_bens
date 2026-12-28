@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { GenericModal } from "@/components/shared/GenericModal";
 import {
@@ -103,34 +104,27 @@ export const SalesDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(52,211,153,0.2),transparent_60%)]" />
-                <div className="relative">
-                    <p className="text-emerald-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                    <h1 className="text-2xl font-bold text-white">Ventas</h1>
-                    <p className="text-emerald-200/70 text-sm mt-1">
-                        Registro de ventas confirmadas. Se generan automáticamente al pagar un pedido.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                title="Ventas"
+                description="Registro de ventas confirmadas. Se generan automáticamente al pagar un pedido."
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { label: "Ventas de hoy",  value: `S/ ${totalHoy.toFixed(2)}`,     color: "emerald", bg: "bg-emerald-50", icon: <TrendingUp className="w-4 h-4 text-emerald-700" />, sub: `${ventasHoy.length} transacciones` },
-                    { label: "Total acumulado", value: `S/ ${totalGeneral.toFixed(2)}`, color: "teal",    bg: "bg-teal-50",    icon: <DollarSign className="w-4 h-4 text-teal-700" />,    sub: "Histórico general" },
-                    { label: "Transacciones",   value: sales.length,                    color: "indigo",  bg: "bg-indigo-50",  icon: <ShoppingBag className="w-4 h-4 text-indigo-700" />, sub: "Ventas registradas" },
-                ].map(({ label, value, color, bg, icon, sub }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    { label: "Ventas de hoy",  value: `S/ ${totalHoy.toFixed(2)}`,    bg: "bg-emerald-50", icon: <TrendingUp className="w-4 h-4 text-emerald-700" />, sub: `${ventasHoy.length} transacciones` },
+                    { label: "Total acumulado", value: `S/ ${totalGeneral.toFixed(2)}`,bg: "bg-teal-50",    icon: <DollarSign className="w-4 h-4 text-teal-700" />,    sub: "Histórico general" },
+                    { label: "Transacciones",   value: sales.length,                   bg: "bg-indigo-50",  icon: <ShoppingBag className="w-4 h-4 text-indigo-700" />, sub: "Ventas registradas" },
+                ].map(({ label, value, bg, icon, sub }) => (
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                     <p className="text-xs text-slate-400 mt-0.5">{sub}</p>
                                 </div>
                             </div>
@@ -140,8 +134,8 @@ export const SalesDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Historial de Ventas</CardTitle>
