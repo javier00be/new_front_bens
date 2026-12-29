@@ -3,11 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import type { CreateOrdenProduccionDto } from "../types/production.type";
 import type { Product } from "@/features/erp/products/types/Products.type";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { coloresDe, tallasDe } from "@/features/erp/products/variantes";
+import { ProductoRapidoForm } from "@/features/erp/products/components/ProductoRapidoForm";
+import { VarianteRapidaForm } from "@/features/erp/products/components/VarianteRapidaForm";
 
 interface Props {
     onSuccess: (dto: CreateOrdenProduccionDto) => Promise<void>;
@@ -35,6 +37,20 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
     const selectedProduct = products.find(p => p.id === productoId);
     const tallas = tallasDe(selectedProduct);
     const colores = coloresDe(selectedProduct, tallaId);
+
+    const elegirProducto = (id: number) => { setProductoId(id); setTallaId(null); setColorId(null); };
+
+    const variante = {
+        textoCrear: "Agregar talla o color",
+        descripcionCrear: selectedProduct?.nombre,
+        formulario: ({ cerrar }: { cerrar: () => void }) => selectedProduct && (
+            <VarianteRapidaForm
+                producto={selectedProduct}
+                onCancel={cerrar}
+                onGuardado={p => { setProducts(prev => prev.map(x => x.id === p.id ? p : x)); cerrar(); }}
+            />
+        ),
+    };
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -64,44 +80,48 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
         <form onSubmit={handleSubmit} className="space-y-4">
             <div>
                 <Label className="text-xs text-slate-600 mb-1.5 block">Producto a Fabricar <span className="text-rose-500">*</span></Label>
-                <Select onValueChange={(v) => { setProductoId(Number(v)); setTallaId(null); setColorId(null); }}>
-                    <SelectTrigger><SelectValue placeholder="Seleccionar producto" /></SelectTrigger>
-                    <SelectContent>
-                        {products.map(p => (
-                            <SelectItem key={p.id} value={String(p.id)}>
-                                {p.nombre} {p.sku ? `(${p.sku})` : ""}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <SelectorCrear
+                    aria-label="Producto a fabricar"
+                    value={productoId ? String(productoId) : ""}
+                    onChange={v => elegirProducto(Number(v))}
+                    placeholder="Seleccionar producto"
+                    opciones={products.map(p => ({ value: String(p.id), label: p.nombre, detalle: p.sku }))}
+                    textoCrear="Nuevo producto"
+                    descripcionCrear="Lo básico para fabricarlo. Recuerda definir luego su receta."
+                    formulario={({ texto, cerrar }) => (
+                        <ProductoRapidoForm
+                            nombreInicial={texto}
+                            onCancel={cerrar}
+                            onCreado={nuevo => { setProducts(prev => [nuevo, ...prev]); elegirProducto(nuevo.id); cerrar(); }}
+                        />
+                    )}
+                />
             </div>
 
             <div className="grid grid-cols-3 gap-4">
                 <div>
                     <Label className="text-xs text-slate-600 mb-1.5 block">Talla <span className="text-rose-500">*</span></Label>
-                    <Select
+                    <SelectorCrear
+                        aria-label="Talla"
                         value={tallaId ? String(tallaId) : ""}
-                        onValueChange={(v) => { setTallaId(Number(v)); setColorId(null); }}
-                        disabled={tallas.length === 0}
-                    >
-                        <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
-                        <SelectContent>
-                            {tallas.map(t => <SelectItem key={t.id} value={String(t.id)}>{t.nombre}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
+                        onChange={v => { setTallaId(Number(v)); setColorId(null); }}
+                        disabled={!selectedProduct}
+                        placeholder="Talla"
+                        opciones={tallas.map(t => ({ value: String(t.id), label: t.nombre }))}
+                        {...variante}
+                    />
                 </div>
                 <div>
                     <Label className="text-xs text-slate-600 mb-1.5 block">Color <span className="text-rose-500">*</span></Label>
-                    <Select
+                    <SelectorCrear
+                        aria-label="Color"
                         value={colorId ? String(colorId) : ""}
-                        onValueChange={(v) => setColorId(Number(v))}
+                        onChange={v => setColorId(Number(v))}
                         disabled={!tallaId}
-                    >
-                        <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
-                        <SelectContent>
-                            {colores.map(c => <SelectItem key={c.id} value={String(c.id)}>{c.nombre}</SelectItem>)}
-                        </SelectContent>
-                    </Select>
+                        placeholder="Color"
+                        opciones={colores.map(c => ({ value: String(c.id), label: c.nombre, color: c.nombre }))}
+                        {...variante}
+                    />
                 </div>
                 <div>
                     <Label className="text-xs text-slate-600 mb-1.5 block">Cantidad <span className="text-rose-500">*</span></Label>
@@ -115,7 +135,7 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
             </div>
 
             {selectedProduct && tallas.length === 0 && (
-                <p className="text-xs text-rose-500">Este producto no tiene tallas ni colores en Inventario. Regístralos antes de producir.</p>
+                <p className="text-xs text-rose-500">Este producto no tiene tallas ni colores. Agrégalos desde el selector de talla.</p>
             )}
 
             <div>

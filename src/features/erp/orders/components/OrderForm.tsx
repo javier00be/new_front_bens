@@ -1,15 +1,18 @@
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import { PlusCircle, Trash2, ShoppingCart, User, FileText, CreditCard, Package } from "lucide-react";
 import { type CreateOrderDto, type MedioPago, type TipoComprobante } from "../types/orders.type";
 import type { Customer } from "@/features/erp/customers/types/customers.type";
 import type { Product } from "@/features/erp/products/types/Products.type";
-import { getCustomers } from "@/features/erp/customers/services/customers.service";
+import { createCustomer, getCustomers } from "@/features/erp/customers/services/customers.service";
+import { AddCustomerForm } from "@/features/erp/customers/components/AddCustomerForm";
+import { sileo } from "sileo";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { getMediosPago, getTiposComprobante } from "../services/orders.service";
 import { aplicarDescuento, igvIncluido, round2 } from "@/lib/pricing";
@@ -60,7 +63,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
     const [loadingData, setLoadingData] = useState(true);
     const [detalles, setDetalles] = useState<OrderDetailForm[]>([]);
 
-    const { register, handleSubmit, setValue, formState: { errors } } = useForm<OrderFormValues>({
+    const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<OrderFormValues>({
         defaultValues: { direccionEnvio: "", fechaEntrega: "", observaciones: "" },
     });
 
@@ -227,16 +230,37 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
             {/* CLIENTE */}
             <div>
                 <SectionTitle icon={User} label="Datos del Cliente" />
-                <Label className="text-xs text-slate-600 mb-1.5 block">Cliente <span className="text-rose-500">*</span></Label>
-                <select
-                    className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    {...register("clienteId", { required: true, valueAsNumber: true })}
-                >
-                    <option value="">— Seleccionar cliente —</option>
-                    {customers.map(c => (
-                        <option key={c.id} value={c.id}>{c.nombre} {c.apellido} — {c.documento}</option>
-                    ))}
-                </select>
+                <Label htmlFor="pedido-cliente" className="text-xs text-slate-600 mb-1.5 block">Cliente <span className="text-rose-500">*</span></Label>
+                <Controller
+                    name="clienteId"
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field }) => (
+                        <SelectorCrear
+                            id="pedido-cliente"
+                            value={field.value ? String(field.value) : ""}
+                            onChange={v => field.onChange(Number(v))}
+                            invalido={!!errors.clienteId}
+                            placeholder="Buscar por nombre o documento"
+                            opciones={customers.map(c => ({ value: String(c.id), label: `${c.nombre} ${c.apellido}`, detalle: [c.documento, c.telefono].filter(Boolean).join(" · ") }))}
+                            textoCrear="Nuevo cliente"
+                            descripcionCrear="Al guardar quedará seleccionado en el pedido."
+                            formulario={({ texto, cerrar }) => (
+                                <AddCustomerForm
+                                    textoInicial={texto}
+                                    onCancel={cerrar}
+                                    onSubmit={async dto => {
+                                        const nuevo = await createCustomer(dto);
+                                        setCustomers(prev => [nuevo, ...prev]);
+                                        field.onChange(nuevo.id);
+                                        sileo.success({ title: "Cliente creado", description: "Ya está seleccionado en el pedido." });
+                                        cerrar();
+                                    }}
+                                />
+                            )}
+                        />
+                    )}
+                />
                 {errors.clienteId && <p className="text-xs text-rose-500 mt-1">Selecciona un cliente</p>}
             </div>
 
@@ -308,13 +332,14 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                             <div key={idx} className="rounded-lg border border-slate-100 bg-slate-50 overflow-hidden">
                                 <div className="grid grid-cols-[2fr_1fr_1fr_60px_80px_60px_32px] gap-2 items-center px-2 py-2">
                                     {/* Producto */}
-                                    <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                                        value={d.productoId}
-                                        onChange={e => updateLine(idx, "productoId", e.target.value)}
-                                    >
-                                        {products.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                                    </select>
+                                    <SelectorCrear
+                                        aria-label={`Producto de la línea ${idx + 1}`}
+                                        className="h-8 px-2 text-xs"
+                                        value={String(d.productoId)}
+                                        onChange={v => updateLine(idx, "productoId", v)}
+                                        placeholder="Producto"
+                                        opciones={products.map(p => ({ value: String(p.id), label: p.nombre, detalle: p.sku }))}
+                                    />
 
                                     {/* Talla */}
                                     <select

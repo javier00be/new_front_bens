@@ -6,14 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Package, FileText, Hash, DollarSign, Tag } from "lucide-react";
-import { useItems } from "../hooks/useItems";
-import type { CreateItemDto } from "../types/items.type";
+import { createItem } from "../services/items.service";
+import type { Item } from "../types/items.type";
 import { sileo } from "sileo";
+import { mensajeError } from "@/lib/errors";
 
 const itemSchema = z.object({
     nombre: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
     descripcion: z.string().optional(),
-    cantidad: z.number().min(1, "La cantidad debe ser al menos 1"),
+    cantidad: z.number().min(0, "La cantidad no puede ser negativa"),
     precio: z.number().min(0.01, "El precio debe ser mayor a 0"),
     unidad: z.string().min(1, "La unidad es requerida"),
 });
@@ -21,12 +22,12 @@ const itemSchema = z.object({
 type ItemFormValues = z.infer<typeof itemSchema>;
 
 interface AddItemFormProps {
-    onSuccess: () => void;
+    onSuccess: (item: Item) => void;
     onCancel: () => void;
+    nombreInicial?: string;
 }
 
-export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
-    const { addItem } = useItems();
+export const AddItemForm = ({ onSuccess, onCancel, nombreInicial = "" }: AddItemFormProps) => {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const {
@@ -36,9 +37,9 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
     } = useForm<ItemFormValues>({
         resolver: zodResolver(itemSchema),
         defaultValues: {
-            nombre: "",
+            nombre: nombreInicial,
             descripcion: "",
-            cantidad: 1,
+            cantidad: 0,
             precio: 0,
             unidad: "unidad",
         }
@@ -47,15 +48,9 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
     const onSubmit = async (data: ItemFormValues) => {
         setIsSubmitting(true);
         try {
-            const result = await addItem(data as CreateItemDto);
-            if (result) {
-                sileo.success({ title: "Éxito", description: "Artículo creado exitosamente" });
-                onSuccess();
-            } else {
-                sileo.error({ title: "Error", description: "Error al crear el artículo" });
-            }
-        } catch {
-            sileo.error({ title: "Error", description: "Ocurrió un error inesperado" });
+            onSuccess(await createItem(data));
+        } catch (err) {
+            sileo.error({ title: "Error", description: mensajeError(err, "No se pudo crear el insumo.") });
         } finally {
             setIsSubmitting(false);
         }
@@ -64,12 +59,12 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
     return (
         <form id="add-item-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-2">
             <div className="space-y-2">
-                <Label htmlFor="nombre">Nombre del Artículo</Label>
+                <Label htmlFor="nombre">Nombre del insumo</Label>
                 <div className="relative">
                     <Package className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Input
                         id="nombre"
-                        placeholder="Ej. Laptop Dell XPS"
+                        placeholder="Ej. Tela de algodón"
                         className="pl-10"
                         {...register("nombre")}
                     />
@@ -83,7 +78,7 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
                     <FileText className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Input
                         id="descripcion"
-                        placeholder="Descripción detallada del artículo"
+                        placeholder="Opcional"
                         className="pl-10"
                         {...register("descripcion")}
                     />
@@ -93,7 +88,7 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
 
             <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                    <Label htmlFor="cantidad">Cantidad</Label>
+                    <Label htmlFor="cantidad">Stock actual</Label>
                     <div className="relative">
                         <Hash className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                         <Input
@@ -129,7 +124,7 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
                     <Tag className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                     <Input
                         id="unidad"
-                        placeholder="Ej. unidad, kg, litro"
+                        placeholder="Ej. metro, kg, unidad"
                         className="pl-10"
                         {...register("unidad")}
                     />
@@ -142,7 +137,7 @@ export const AddItemForm = ({ onSuccess, onCancel }: AddItemFormProps) => {
                     Cancelar
                 </Button>
                 <Button type="submit" disabled={isSubmitting}>
-                    {isSubmitting ? "Guardando..." : "Guardar Artículo"}
+                    {isSubmitting ? "Guardando..." : "Guardar insumo"}
                 </Button>
             </div>
         </form>

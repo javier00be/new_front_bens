@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { BookOpen, Trash2, Plus, Package, Layers } from "lucide-react";
 import { useRecipes } from "../hooks/useRecipes";
@@ -11,6 +11,7 @@ import type { Product } from "@/features/erp/products/types/Products.type";
 import type { Item } from "@/features/erp/items/types/items.type";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { getItems } from "@/features/erp/items/services/items.service";
+import { AddItemForm } from "@/features/erp/items/components/AddItemForm";
 import { sileo } from "sileo";
 
 export const RecipesDashboard = () => {
@@ -150,12 +151,27 @@ export const RecipesDashboard = () => {
                                     <Label className="text-xs text-slate-500 uppercase font-semibold mb-2 block">Agregar material</Label>
                                     <div className="flex gap-2 items-end">
                                         <div className="flex-1">
-                                            <Select onValueChange={(v) => setNewArticuloId(Number(v))}>
-                                                <SelectTrigger className="h-9 text-sm"><SelectValue placeholder="Artículo / Materia prima" /></SelectTrigger>
-                                                <SelectContent>
-                                                    {articulos.map(a => <SelectItem key={a.id} value={String(a.id)}>{a.nombre} ({a.unidad})</SelectItem>)}
-                                                </SelectContent>
-                                            </Select>
+                                            <SelectorCrear
+                                                aria-label="Material"
+                                                value={newArticuloId ? String(newArticuloId) : ""}
+                                                onChange={v => setNewArticuloId(Number(v))}
+                                                placeholder="Seleccionar insumo"
+                                                opciones={articulos.map(a => ({ value: String(a.id), label: a.nombre, detalle: a.unidad }))}
+                                                textoCrear="Nuevo insumo"
+                                                descripcionCrear="Al guardar quedará seleccionado en la receta."
+                                                formulario={({ texto, cerrar }) => (
+                                                    <AddItemForm
+                                                        nombreInicial={texto}
+                                                        onCancel={cerrar}
+                                                        onSuccess={nuevo => {
+                                                            setArticulos(prev => [nuevo, ...prev]);
+                                                            setNewArticuloId(nuevo.id);
+                                                            sileo.success({ title: "Insumo creado", description: "Indica la cantidad y agrégalo a la receta." });
+                                                            cerrar();
+                                                        }}
+                                                    />
+                                                )}
+                                            />
                                         </div>
                                         <div className="w-24">
                                             <Input type="number" min={0.001} step={0.001} placeholder="Cant." className="h-9 text-sm"

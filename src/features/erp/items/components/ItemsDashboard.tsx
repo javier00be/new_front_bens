@@ -70,7 +70,7 @@ const EditItemModal = ({ item, onSave, onClose }: EditItemModalProps) => {
             <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
                     <Label>Cantidad</Label>
-                    <Input type="number" min={1} step={1} value={cantidad} onChange={e => setCantidad(e.target.value)} placeholder="0" />
+                    <Input type="number" min={0} step={1} value={cantidad} onChange={e => setCantidad(e.target.value)} placeholder="0" />
                 </div>
                 <div className="space-y-1.5">
                     <Label>Precio (S/)</Label>
@@ -92,7 +92,7 @@ const EditItemModal = ({ item, onSave, onClose }: EditItemModalProps) => {
 // ─── Dashboard ────────────────────────────────────────────────────────────────
 
 export const ItemsDashboard = () => {
-    const { items, isLoading, editItem, removeItem } = useItems();
+    const { items, isLoading, fetchItems, editItem, removeItem } = useItems();
     const [isCreateOpen, setIsCreateOpen]   = useState(false);
     const [editingItem, setEditingItem]     = useState<Item | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<Item | null>(null);
@@ -280,7 +280,7 @@ export const ItemsDashboard = () => {
                 onOpenChange={setIsCreateOpen}
             >
                 <AddItemForm
-                    onSuccess={() => { setIsCreateOpen(false); sileo.success({ title: "Insumo creado", description: "El insumo fue registrado." }); }}
+                    onSuccess={() => { setIsCreateOpen(false); fetchItems(); sileo.success({ title: "Insumo creado", description: "El insumo fue registrado." }); }}
                     onCancel={() => setIsCreateOpen(false)}
                 />
             </GenericModal>

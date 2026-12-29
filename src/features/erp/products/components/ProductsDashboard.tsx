@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea";
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
+import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import { GenericModal } from "@/components/shared/GenericModal";
 import { HexColorPicker } from "react-colorful";
 import { X, Plus, Upload, Trash2, RefreshCw, ArrowLeft, Video } from "lucide-react";
@@ -20,8 +21,6 @@ import { mensajeError } from "@/lib/errors";
 import { tallasDe } from "../variantes";
 import { getProductById, createProduct, updateProduct } from "../services/products.service";
 import type { Product, CreateProductDto } from "../types/Products.type";
-
-type ModalType = "categoria" | "marca" | "talla" | null;
 
 const Seccion = ({ titulo, detalle, children }: { titulo: string; detalle?: string; children: ReactNode }) => (
     <section className="py-6 space-y-4">
@@ -72,7 +71,7 @@ export const ProductsDashboard = () => {
     const [videoUrl, setVideoUrl]         = useState("");
 
     // ── Quick-add modal ───────────────────────────────────────────────────────
-    const [modalType, setModalType]       = useState<ModalType>(null);
+    const [modalTalla, setModalTalla]     = useState(false);
     const [newItemName, setNewItemName]   = useState("");
     const [isSavingItem, setIsSavingItem] = useState(false);
 
@@ -128,37 +127,30 @@ export const ProductsDashboard = () => {
         setVideoUrl("");
     };
 
-    const openModal = (type: ModalType) => { setNewItemName(""); setModalType(type); };
-
-    const handleAddNew = async () => {
-        if (!newItemName.trim()) return;
-        setIsSavingItem(true);
-        const label = newItemName.trim();
-        if (modalType === "categoria") {
-            const opt = await addCategoryToAPI(label);
-            if (opt) { setSelectedCategory(opt.value); setModalType(null); sileo.success({ title: "Éxito", description: "Categoría guardada." }); }
-            else sileo.error({ title: "Error", description: "No se pudo guardar la categoría." });
-        } else if (modalType === "marca") {
-            const opt = await addBrandToAPI(label);
-            if (opt) { setSelectedBrand(opt.value); setModalType(null); sileo.success({ title: "Éxito", description: "Marca guardada." }); }
-            else sileo.error({ title: "Error", description: "No se pudo guardar la marca." });
-        } else if (modalType === "talla") {
-            const opt = await addSizeToAPI(label);
-            if (opt) {
-                if (!selectedTallas.includes(opt.label)) setSelectedTallas(prev => [...prev, opt.label]);
-                setModalType(null);
-                sileo.success({ title: "Éxito", description: "Talla guardada." });
-            } else sileo.error({ title: "Error", description: "No se pudo guardar la talla." });
-        }
-        setIsSavingItem(false);
+    const crearCategoria = async (nombreNuevo: string) => {
+        const opt = await addCategoryToAPI(nombreNuevo);
+        if (opt) setSelectedCategory(opt.value);
+        else sileo.error({ title: "Error", description: "No se pudo guardar la categoría." });
+        return !!opt;
     };
 
-    const handleSelectChange = (value: string, type: "categoria" | "marca" | "talla") => {
-        if (value === "nueva") { openModal(type); return; }
-        if (type === "categoria") setSelectedCategory(value);
-        else if (type === "marca") setSelectedBrand(value);
-        else if (type === "talla" && !selectedTallas.includes(value))
-            setSelectedTallas(prev => [...prev, value]);
+    const crearMarca = async (nombreNuevo: string) => {
+        const opt = await addBrandToAPI(nombreNuevo);
+        if (opt) setSelectedBrand(opt.value);
+        else sileo.error({ title: "Error", description: "No se pudo guardar la marca." });
+        return !!opt;
+    };
+
+    const handleAddTalla = async () => {
+        if (!newItemName.trim() || isSavingItem) return;
+        setIsSavingItem(true);
+        const opt = await addSizeToAPI(newItemName.trim());
+        if (opt) {
+            if (!selectedTallas.includes(opt.label)) setSelectedTallas(prev => [...prev, opt.label]);
+            setModalTalla(false);
+            sileo.success({ title: "Éxito", description: "Talla guardada." });
+        } else sileo.error({ title: "Error", description: "No se pudo guardar la talla." });
+        setIsSavingItem(false);
     };
 
     const yaGuardado = (valor: string) => {
@@ -250,14 +242,14 @@ export const ProductsDashboard = () => {
         <>
             {/* ── Quick-add modal ── */}
             <GenericModal
-                isOpen={modalType !== null}
-                onOpenChange={open => !open && setModalType(null)}
-                title={modalType === "categoria" ? "Nueva Categoría" : modalType === "marca" ? "Nueva Marca" : "Nueva Talla"}
+                isOpen={modalTalla}
+                onOpenChange={setModalTalla}
+                title="Nueva Talla"
                 description="Se añadirá al listado de opciones disponibles."
                 footer={
                     <>
-                        <Button variant="outline" onClick={() => setModalType(null)} disabled={isSavingItem}>Cancelar</Button>
-                        <Button onClick={handleAddNew} disabled={!newItemName.trim() || isSavingItem}>
+                        <Button variant="outline" onClick={() => setModalTalla(false)} disabled={isSavingItem}>Cancelar</Button>
+                        <Button onClick={handleAddTalla} disabled={!newItemName.trim() || isSavingItem}>
                             {isSavingItem ? "Guardando..." : "Añadir"}
                         </Button>
                     </>
@@ -265,14 +257,14 @@ export const ProductsDashboard = () => {
             >
                 <div className="space-y-2">
                     <Label htmlFor="new-item">
-                        {modalType === "categoria" ? "Nombre de la categoría" : modalType === "marca" ? "Nombre de la marca" : "Nombre o número (ej. XL, 42)"}
+                        Nombre o número (ej. XL, 42)
                     </Label>
                     <Input
                         id="new-item"
-                        placeholder={modalType === "categoria" ? "Ej. Ropa Interior" : modalType === "marca" ? "Ej. Puma" : "Ej. XL"}
+                        placeholder="Ej. XL"
                         value={newItemName}
                         onChange={e => setNewItemName(e.target.value)}
-                        onKeyDown={e => e.key === "Enter" && handleAddNew()}
+                        onKeyDown={e => e.key === "Enter" && handleAddTalla()}
                         autoFocus
                     />
                 </div>
@@ -535,31 +527,19 @@ export const ProductsDashboard = () => {
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-4">
                                 <div className="space-y-2">
                                     <Label htmlFor="categoria">Categoría *</Label>
-                                    <Select value={selectedCategory} onValueChange={v => handleSelectChange(v, "categoria")} disabled={isLoadingCategories}>
-                                        <SelectTrigger id="categoria" className="w-full">
-                                            <SelectValue placeholder={isLoadingCategories ? "Cargando..." : "Selecciona una..."} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {categories.map(cat => (
-                                                <SelectItem key={cat.value} value={cat.value}>{cat.label}</SelectItem>
-                                            ))}
-                                            <SelectItem value="nueva" className="text-primary font-semibold border-t mt-1">+ Añadir nueva...</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <SelectorCrear
+                                        id="categoria" value={selectedCategory} onChange={setSelectedCategory} opciones={categories}
+                                        placeholder={isLoadingCategories ? "Cargando..." : "Selecciona una..."} disabled={isLoadingCategories}
+                                        textoCrear="Nueva categoría" crearDirecto={crearCategoria}
+                                    />
                                 </div>
                                 <div className="space-y-2">
                                     <Label htmlFor="marca">Marca *</Label>
-                                    <Select value={selectedBrand} onValueChange={v => handleSelectChange(v, "marca")} disabled={isLoadingBrands}>
-                                        <SelectTrigger id="marca" className="w-full">
-                                            <SelectValue placeholder={isLoadingBrands ? "Cargando..." : "Selecciona una..."} />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {brands.map(b => (
-                                                <SelectItem key={b.value} value={b.value}>{b.label}</SelectItem>
-                                            ))}
-                                            <SelectItem value="nueva" className="text-primary font-semibold border-t mt-1">+ Añadir nueva...</SelectItem>
-                                        </SelectContent>
-                                    </Select>
+                                    <SelectorCrear
+                                        id="marca" value={selectedBrand} onChange={setSelectedBrand} opciones={brands}
+                                        placeholder={isLoadingBrands ? "Cargando..." : "Selecciona una..."} disabled={isLoadingBrands}
+                                        textoCrear="Nueva marca" crearDirecto={crearMarca}
+                                    />
                                 </div>
                             </div>
                             </Seccion>
@@ -589,7 +569,7 @@ export const ProductsDashboard = () => {
                                         })}
                                         <button
                                             type="button"
-                                            onClick={() => openModal("talla")}
+                                            onClick={() => { setNewItemName(""); setModalTalla(true); }}
                                             className="min-w-11 px-3 py-1.5 rounded-md border border-dashed border-slate-300 text-sm font-semibold text-slate-500 hover:border-primary hover:text-primary transition-colors flex items-center"
                                         >
                                             <Plus className="w-4 h-4 mr-1" /> Nueva
