@@ -429,7 +429,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
             {/* TOTALES */}
             {detalles.length > 0 && (
-                <div className="bg-linear-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border border-indigo-100">
+                <div className="border-t pt-4">
                     <div className="space-y-1.5 text-sm">
                         {totals.descuento > 0 && (
                             <div className="flex justify-between text-emerald-600">

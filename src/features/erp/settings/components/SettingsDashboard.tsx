@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -617,14 +616,10 @@ export const SettingsDashboard = () => {
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                    <Card className="py-0">
-                        <CardContent className="p-6">
-                            <div className="mb-5">
-                                <div className="flex items-center gap-2 mb-1">
-                                    <span className="text-slate-500">{active.icon}</span>
-                                    <h2 className="text-base font-semibold text-slate-800">{active.label}</h2>
-                                </div>
-                                <p className="text-xs text-slate-400">{active.description}</p>
+                    <div className="max-w-2xl">
+                            <div className="mb-5 border-b pb-4">
+                                <h2 className="text-base font-semibold">{active.label}</h2>
+                                <p className="mt-1 text-sm text-muted-foreground">{active.description}</p>
                             </div>
 
                             {activeTab === "tipo-documento" && <TipoDocumentoSection />}
@@ -641,8 +636,7 @@ export const SettingsDashboard = () => {
                                 <SimpleConfigSection endpoint="/payment-method" label="Medio de pago" placeholder="Ej: EFECTIVO, YAPE..." />
                             )}
                             {activeTab === "tipo-comprobante" && <TipoComprobanteSection />}
-                        </CardContent>
-                    </Card>
+                    </div>
                 </div>
             </div>
         </div>

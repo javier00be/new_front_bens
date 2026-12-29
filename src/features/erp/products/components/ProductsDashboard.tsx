@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/select";
 import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import { GenericModal } from "@/components/shared/GenericModal";
+import { FormMore } from "@/components/shared/FormLayout";
 import { HexColorPicker } from "react-colorful";
 import { X, Plus, Upload, Trash2, RefreshCw, ArrowLeft, Video } from "lucide-react";
 import { sileo } from "sileo";
@@ -238,6 +239,10 @@ export const ProductsDashboard = () => {
         );
     }
 
+    // La ficha técnica queda plegada: entalle, composición, origen y cuidado ya traen
+    // valores por defecto. Se abre sola si el producto tiene modelo o video.
+    const tieneFicha = !!(modelo || videoUrl);
+
     return (
         <>
             {/* ── Quick-add modal ── */}
@@ -390,7 +395,8 @@ export const ProductsDashboard = () => {
                             </div>
                             </Seccion>
 
-                            <Seccion titulo="Ficha técnica y video">
+                            <Seccion titulo="Ficha técnica y video" detalle="Opcional">
+                                <FormMore title="Ver o cambiar la ficha técnica y el video" defaultOpen={tieneFicha}>
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div className="space-y-2">
                                         <Label htmlFor="modelo">Modelo / Código de Línea</Label>
@@ -470,6 +476,7 @@ export const ProductsDashboard = () => {
                                         Se muestra en la ficha técnica del producto.
                                     </p>
                                 </div>
+                                </FormMore>
                             </Seccion>
                         </div>
 

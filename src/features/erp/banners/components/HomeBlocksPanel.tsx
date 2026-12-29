@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Check, Pencil, Plus, Trash2, X } from "lucide-react";
 import { sileo } from "sileo";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
@@ -134,12 +133,12 @@ export const HomeBlocksPanel = () => {
     return (
         <div className="space-y-6">
             {/* Vista previa: así se ve en la tienda */}
-            <Card className="rounded-lg border-slate-200 overflow-hidden">
-                <CardHeader className="pb-3">
-                    <CardTitle className="text-base font-bold text-slate-900">Vista previa</CardTitle>
-                    <CardDescription className="text-xs text-slate-500">Así se ven hoy los bloques activos en el inicio de la tienda.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
+            <section className="border-t pt-6 first:border-t-0 first:pt-0">
+                <div className="mb-4">
+                    <h3 className="text-base font-semibold">Vista previa</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Así se ven hoy los bloques activos en el inicio de la tienda.</p>
+                </div>
+                <div className="space-y-3">
                     <div className="rounded-lg bg-slate-900 px-4 py-2 text-center text-xs text-slate-200">
                         {anunciosActivos.length ? anunciosActivos.map((b) => b.titulo).join("   /   ") : <span className="text-slate-500">Sin anuncios activos: la barra no se muestra.</span>}
                     </div>
@@ -161,20 +160,20 @@ export const HomeBlocksPanel = () => {
                     ) : (
                         <p className="text-xs text-slate-500">Sin beneficios activos: esa sección no se muestra.</p>
                     )}
-                </CardContent>
-            </Card>
+                </div>
+            </section>
 
             {SECCIONES.map((sec) => {
                 const list = byTipo(sec.tipo);
                 const draft = newDrafts[sec.tipo];
                 const esBeneficio = sec.tipo === "BENEFICIO";
                 return (
-                    <Card key={sec.tipo} className="rounded-lg border-slate-200">
-                        <CardHeader className="pb-3">
-                            <CardTitle className="text-base font-bold text-slate-900">{sec.titulo}</CardTitle>
-                            <CardDescription className="text-xs text-slate-500">{sec.ayuda}</CardDescription>
-                        </CardHeader>
-                        <CardContent className="space-y-2">
+                    <section key={sec.tipo} className="border-t pt-6 first:border-t-0 first:pt-0">
+                        <div className="mb-4">
+                            <h3 className="text-base font-semibold">{sec.titulo}</h3>
+                            <p className="mt-1 text-sm text-muted-foreground">{sec.ayuda}</p>
+                        </div>
+                        <div className="space-y-2">
                             {loading ? (
                                 <div className="h-12 animate-pulse rounded-lg bg-slate-100" />
                             ) : list.length === 0 ? (
@@ -241,8 +240,8 @@ export const HomeBlocksPanel = () => {
                                 )}
                                 <Button type="submit" size="sm" disabled={busy || !draft.titulo.trim()}><Plus size={14} /> Agregar</Button>
                             </form>
-                        </CardContent>
-                    </Card>
+                        </div>
+                    </section>
                 );
             })}
         </div>
