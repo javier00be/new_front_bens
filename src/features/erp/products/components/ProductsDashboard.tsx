@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FormSkeleton } from "@/components/ui/skeleton";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -227,12 +228,7 @@ export const ProductsDashboard = () => {
     // ── Spinner mientras carga producto en edición ────────────────────────────
     if (isLoadingProduct) {
         return (
-            <div className="flex items-center justify-center h-64">
-                <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-                    <p className="text-sm text-slate-500">Cargando producto...</p>
-                </div>
-            </div>
+            <div className="mx-auto max-w-3xl"><FormSkeleton fields={6} /></div>
         );
     }
 
@@ -616,7 +612,7 @@ export const ProductsDashboard = () => {
                                     {[0, 1, 2, 3].map(index => (
                                         <div key={index} className="relative group aspect-square">
                                             {imagenes[index] ? (
-                                                <div className="w-full h-full rounded-xl overflow-hidden border-2 border-slate-100 shadow-sm relative">
+                                                <div className="w-full h-full rounded-lg overflow-hidden border-2 border-slate-100 shadow-sm relative">
                                                     <img
                                                         src={imagenes[index] as string}
                                                         alt={`Producto ${index + 1}`}
@@ -633,7 +629,7 @@ export const ProductsDashboard = () => {
                                                     </div>
                                                 </div>
                                             ) : (
-                                                <label className="w-full h-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-primary/50 transition-all cursor-pointer">
+                                                <label className="w-full h-full flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-slate-200 bg-slate-50/50 hover:bg-slate-50 hover:border-primary/50 transition-all cursor-pointer">
                                                     <Upload className="w-4 h-4 text-slate-400" />
                                                     <span className="mt-1 text-[10px] font-medium text-slate-500">Subir</span>
                                                     <input

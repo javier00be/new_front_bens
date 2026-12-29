@@ -1,8 +1,8 @@
 import { api } from "@/api";
-import type { BannerItem, SectionsConfig } from "../types/Banner.type";
+import type { BannerItem, BannerUbicacion, SectionsConfig } from "../types/Banner.type";
 
-export const getActiveBanners = async (): Promise<BannerItem[]> => {
-  const response = await api.get<BannerItem[]>("/banners");
+export const getActiveBanners = async (ubicacion: BannerUbicacion = "CARRUSEL"): Promise<BannerItem[]> => {
+  const response = await api.get<BannerItem[]>("/banners", { params: { ubicacion } });
   return response.data;
 };
 

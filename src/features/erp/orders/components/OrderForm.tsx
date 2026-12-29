@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FormSkeleton } from "@/components/ui/skeleton";
 import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,8 +44,8 @@ const fmt = (n: number) => `S/ ${n.toFixed(2)}`;
 
 const SectionTitle = ({ icon: Icon, label }: { icon: React.ElementType; label: string }) => (
     <div className="flex items-center gap-2 mb-3">
-        <div className="w-7 h-7 rounded-md bg-indigo-50 flex items-center justify-center shrink-0">
-            <Icon className="w-3.5 h-3.5 text-indigo-600" />
+        <div className="w-7 h-7 rounded-md bg-neutral-100 flex items-center justify-center shrink-0">
+            <Icon className="w-3.5 h-3.5 text-neutral-900" />
         </div>
         <h3 className="text-sm font-semibold text-slate-700">{label}</h3>
         <div className="flex-1 h-px bg-slate-100" />
@@ -214,10 +215,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
     if (loadingData) {
         return (
-            <div className="py-16 flex flex-col items-center gap-3 text-slate-400">
-                <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-                <span className="text-sm">Cargando datos...</span>
-            </div>
+            <FormSkeleton />
         );
     }
 
@@ -229,7 +227,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                 <SectionTitle icon={User} label="Datos del Cliente" />
                 <Label className="text-xs text-slate-600 mb-1.5 block">Cliente <span className="text-rose-500">*</span></Label>
                 <select
-                    className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-400"
                     {...register("clienteId", { required: true, valueAsNumber: true })}
                 >
                     <option value="">— Seleccionar cliente —</option>
@@ -309,7 +307,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                                 <div className="grid grid-cols-[2fr_1fr_1fr_60px_80px_60px_32px] gap-2 items-center px-2 py-2">
                                     {/* Producto */}
                                     <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-400"
                                         value={d.productoId}
                                         onChange={e => updateLine(idx, "productoId", e.target.value)}
                                     >
@@ -318,7 +316,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
                                     {/* Talla */}
                                     <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-400"
                                         value={d.tallaId ?? ""}
                                         onChange={e => updateLine(idx, "tallaId", e.target.value ? Number(e.target.value) : null)}
                                     >
@@ -328,7 +326,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
                                     {/* Color */}
                                     <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-400"
                                         value={d.colorId ?? ""}
                                         onChange={e => updateLine(idx, "colorId", e.target.value ? Number(e.target.value) : null)}
                                     >
@@ -338,16 +336,16 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
                                     {/* Cantidad */}
                                     <input type="number" min={1} value={d.cantidad} onChange={e => updateLine(idx, "cantidad", e.target.value)}
-                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-center focus:outline-none focus:ring-2 focus:ring-neutral-400" />
 
                                     {/* Precio */}
                                     <input type="number" min={0} step={0.01} value={d.precioUnitario} onChange={e => updateLine(idx, "precioUnitario", e.target.value)}
-                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-right focus:outline-none focus:ring-2 focus:ring-neutral-400" />
 
                                     {/* Desc% manual */}
                                     <div className="relative">
                                         <input type="number" min={0} max={100} value={d.descuentoLinea} onChange={e => updateLine(idx, "descuentoLinea", e.target.value)}
-                                            className="h-8 w-full rounded-md border border-slate-200 bg-white pl-2 pr-4 text-xs text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+                                            className="h-8 w-full rounded-md border border-slate-200 bg-white pl-2 pr-4 text-xs text-right focus:outline-none focus:ring-2 focus:ring-neutral-400" />
                                         <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">%</span>
                                     </div>
 
@@ -385,13 +383,13 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                     const c = calcLine(d);
                     return (
                         <div key={`sub-${idx}`} className="flex justify-end text-xs text-slate-500 pr-10 -mt-1">
-                            <span>Línea {idx + 1}: <span className="font-semibold text-indigo-600">{fmt(c.neto)}</span></span>
+                            <span>Línea {idx + 1}: <span className="font-semibold text-neutral-900">{fmt(c.neto)}</span></span>
                         </div>
                     );
                 })}
 
                 <button type="button" onClick={addLine} disabled={products.length === 0}
-                    className="mt-3 flex items-center gap-2 text-sm text-indigo-600 font-medium hover:text-indigo-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                    className="mt-3 flex items-center gap-2 text-sm text-neutral-900 font-medium hover:text-neutral-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                     <PlusCircle className="w-4 h-4" /> Agregar producto
                 </button>
 
@@ -404,7 +402,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
             {/* TOTALES */}
             {detalles.length > 0 && (
-                <div className="bg-linear-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border border-indigo-100">
+                <div className="bg-linear-to-br from-neutral-50 to-slate-50 rounded-lg p-4 border border-neutral-200">
                     <div className="space-y-1.5 text-sm">
                         {totals.descuento > 0 && (
                             <div className="flex justify-between text-emerald-600">
@@ -412,9 +410,9 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                                 <span className="tabular-nums">− {fmt(totals.descuento)}</span>
                             </div>
                         )}
-                        <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-indigo-100">
+                        <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-neutral-200">
                             <span>Total</span>
-                            <span className="text-indigo-700 tabular-nums">{fmt(totals.total)}</span>
+                            <span className="text-neutral-900 tabular-nums">{fmt(totals.total)}</span>
                         </div>
                         <p className="text-xs text-slate-500 text-right">Incluye IGV (18%): {fmt(igvIncluido(totals.total))}</p>
                     </div>
@@ -434,7 +432,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting} className="h-9 px-5 text-sm">
                     Cancelar
                 </Button>
-                <Button type="submit" disabled={isSubmitting || detalles.length === 0 || faltaVariante} className="h-9 px-6 text-sm bg-indigo-600 hover:bg-indigo-700">
+                <Button type="submit" disabled={isSubmitting || detalles.length === 0 || faltaVariante} className="h-9 px-6 text-sm">
                     {isSubmitting ? (
                         <span className="flex items-center gap-2">
                             <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />

@@ -1,3 +1,6 @@
+/** CARRUSEL: carrusel grande del inicio. FRANJA: franjas promocionales a pantalla completa. */
+export type BannerUbicacion = "CARRUSEL" | "FRANJA";
+
 export interface BannerItem {
   id: number;
   tag?: string;
@@ -8,6 +11,7 @@ export interface BannerItem {
   botonTexto?: string;
   orden?: number;
   activo?: boolean;
+  ubicacion?: BannerUbicacion;
   createdAt?: string;
   updatedAt?: string;
 }
