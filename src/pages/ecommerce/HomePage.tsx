@@ -10,11 +10,12 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { getActiveHomeBlocks } from "@/features/erp/banners/services/homeBlocks.service";
 import type { HomeBlock } from "@/features/erp/banners/types/HomeBlock.type";
 import { iconFor } from "@/lib/homeBlockIcons";
+import { resolveImage } from "@/lib/image";
 
 
 const CATEGORY_IMAGES: Record<string, string> = {
   CAMISAS: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&auto=format&fit=crop&q=80",
-  PANTALONES: "https://images.unsplash.com/photo-1542272604-780c96856592?w=600&auto=format&fit=crop&q=80",
+  PANTALONES: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&auto=format&fit=crop&q=80",
   VESTIDOS: "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&auto=format&fit=crop&q=80",
   POLOS: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&auto=format&fit=crop&q=80",
   CHAQUETAS: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&auto=format&fit=crop&q=80",
@@ -33,6 +34,15 @@ const FALLBACK_BLOCKS: HomeBlock[] = [
   { id: -5, tipo: "BENEFICIO", titulo: "Compra segura", descripcion: "Pagos 100% protegidos", icono: "shield", orden: 2, activo: true },
   { id: -6, tipo: "BENEFICIO", titulo: "30 días de cambios", descripcion: "Sin preguntas", icono: "refresh", orden: 3, activo: true },
   { id: -7, tipo: "BENEFICIO", titulo: "Soporte 24/7", descripcion: "Siempre disponibles", icono: "zap", orden: 4, activo: true },
+];
+
+// Solo se usan si el back todavía no tiene franjas (versión anterior).
+// Las reales se editan en el ERP, en Banners & Inicio > Franjas promocionales.
+type Franja = { id: number; tag?: string; titulo: string; imagenUrl: string; linkUrl?: string; botonTexto?: string };
+const FALLBACK_FRANJAS: Franja[] = [
+  { id: -1, tag: "SASTRERÍA", titulo: "Colección Formal", imagenUrl: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1600&auto=format&fit=crop&q=80" },
+  { id: -2, tag: "ACCESORIOS", titulo: "Edición Cuero", imagenUrl: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1600&auto=format&fit=crop&q=80" },
+  { id: -3, tag: "TEMPORADA", titulo: "Colección Casual", imagenUrl: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=1600&auto=format&fit=crop&q=80" },
 ];
 
 const SkeletonCard = () => (
@@ -62,6 +72,7 @@ export function HomePage() {
   const [blocks, setBlocks] = useState<HomeBlock[]>([]);
   const anuncios = blocks.filter((b) => b.tipo === "ANUNCIO").sort((a, b) => a.orden - b.orden);
   const beneficios = blocks.filter((b) => b.tipo === "BENEFICIO").sort((a, b) => a.orden - b.orden);
+  const [franjas, setFranjas] = useState<Franja[]>([]);
   const [sections, setSections] = useState<SectionsConfig>({ hero: true, beneficios: true, categorias: true, masVendidos: true, bannerPromo: true });
 
   useEffect(() => {
@@ -70,6 +81,13 @@ export function HomePage() {
     getActiveBanners().then((d) => { if (d && d.length > 0) setBanners(d); }).catch(() => {});
     getSectionsConfig().then((c) => { if (c) setSections(c); }).catch(() => {});
     getActiveHomeBlocks().then(setBlocks).catch(() => setBlocks(FALLBACK_BLOCKS));
+    getActiveBanners("FRANJA")
+      .then((d) => {
+        // Un back anterior no conoce las franjas y devuelve el carrusel sin "ubicacion".
+        if (!d.some((b) => b.ubicacion)) return setFranjas(FALLBACK_FRANJAS);
+        setFranjas(d.filter((b) => b.ubicacion === "FRANJA"));
+      })
+      .catch(() => setFranjas(FALLBACK_FRANJAS));
   }, []);
 
   const nextSlide = useCallback(() => { if (!banners.length) return; setCurrentSlide((p) => (p + 1) % banners.length); }, [banners.length]);
@@ -86,15 +104,9 @@ export function HomePage() {
 
   const promoTiles = [
     { title: "Camisas Casuales", disc: "hasta 50%", img: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=400&auto=format&fit=crop&q=80", accent: "#0ea5e9" },
-    { title: "Pantalones Drill", disc: "desde S/ 89", img: "https://images.unsplash.com/photo-1542272604-780c96856592?w=400&auto=format&fit=crop&q=80", accent: "#10b981" },
+    { title: "Pantalones Drill", disc: "desde S/ 89", img: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=400&auto=format&fit=crop&q=80", accent: "#10b981" },
     { title: "Sacos y Blazers", disc: "hasta 40%", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&auto=format&fit=crop&q=80", accent: "#8b5cf6" },
     { title: "Polos Premium", disc: "2 x S/ 79", img: "https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=400&auto=format&fit=crop&q=80", accent: "#f59e0b" },
-  ];
-
-  const promoBanners = [
-    { label: "SASTRERIA", title: "Colección Formal", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&auto=format&fit=crop&q=80" },
-    { label: "ACCESORIOS", title: "Edición Cuero", img: "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=1200&auto=format&fit=crop&q=80" },
-    { label: "TEMPORADA", title: "Colección Casual", img: "https://images.unsplash.com/photo-1542272604-780c96856592?w=1200&auto=format&fit=crop&q=80" },
   ];
 
   return (
@@ -199,20 +211,22 @@ export function HomePage() {
       )}
 
       {/* 4. BANNERS PROMOCIONALES — franjas a pantalla completa apiladas */}
-      {sections.bannerPromo && (
+      {sections.bannerPromo && franjas.length > 0 && (
         <section style={{ display: "flex", flexDirection: "column" }}>
-          {promoBanners.map((banner) => (
+          {franjas.map((banner) => (
             <Link
-              key={banner.title}
-              to="/catalog"
+              key={banner.id}
+              to={banner.linkUrl || "/catalog"}
               style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "center", height: "clamp(260px,32vw,400px)", overflow: "hidden", textDecoration: "none" }}
             >
-              <img src={banner.img} alt="" loading="lazy" decoding="async" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+              <div aria-hidden="true" style={{ position: "absolute", inset: 0, background: "linear-gradient(135deg,#0a0a0a,#262626)" }} />
+              <img src={resolveImage(banner.imagenUrl, 1600)} alt="" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = "none"; }} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
               <div style={{ position: "absolute", inset: 0, background: "linear-gradient(0deg,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.15) 60%)" }} />
               <div style={{ position: "relative", zIndex: 1, textAlign: "center", color: "#fff", padding: "0 24px" }}>
                 
-                <h3 className="display" style={{ fontSize: "clamp(2.2rem,5vw,4rem)", fontWeight: 800, lineHeight: 0.9, margin: "0 0 20px" }}>{banner.title}</h3>
-                <span style={{ display: "inline-flex", alignItems: "center", background: "#fff", color: "#0f172a", fontWeight: 600, fontSize: "14px", padding: "12px 28px", borderRadius: "4px" }}>Ver colección</span>
+                {banner.tag && <p style={{ fontSize: "12px", fontWeight: 600, letterSpacing: "0.2em", textTransform: "uppercase", margin: "0 0 12px", opacity: 0.85 }}>{banner.tag}</p>}
+                <h3 className="display" style={{ fontSize: "clamp(2.2rem,5vw,4rem)", fontWeight: 800, lineHeight: 0.9, margin: "0 0 20px" }}>{banner.titulo}</h3>
+                <span style={{ display: "inline-flex", alignItems: "center", background: "#fff", color: "#0a0a0a", fontWeight: 600, fontSize: "14px", padding: "12px 28px", borderRadius: "4px" }}>{banner.botonTexto || "Ver colección"}</span>
               </div>
             </Link>
           ))}
