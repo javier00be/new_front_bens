@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FormSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -132,10 +133,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
     };
 
     if (loading) return (
-        <div className="py-10 flex items-center justify-center gap-3 text-slate-400">
-            <div className="w-5 h-5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm">Cargando datos...</span>
-        </div>
+        <FormSkeleton />
     );
 
     return (
@@ -324,7 +322,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
                     Cancelar
                 </Button>
-                <Button type="submit" disabled={isSubmitting} className="bg-amber-600 hover:bg-amber-700">
+                <Button type="submit" disabled={isSubmitting}>
                     {isSubmitting ? "Guardando..." : "Registrar Compra"}
                 </Button>
             </div>

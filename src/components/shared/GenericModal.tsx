@@ -50,6 +50,25 @@ interface GenericModalProps {
     children: React.ReactNode;
 }
 
+/**
+ * Enter en un campo envía el modal: si el campo está dentro de un <form>, el
+ * navegador ya lo hace; si no, se pulsa el botón principal del pie (el último
+ * habilitado). No actúa en áreas de texto ni en listas desplegables.
+ */
+const submitOnEnter = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
+    const t = e.target as HTMLElement;
+    if (!(t instanceof HTMLInputElement) || t.closest("form")) return;
+    if (["checkbox", "radio", "file", "button", "submit"].includes(t.type)) return;
+    if (t.getAttribute("role") === "combobox") return;
+    const buttons = e.currentTarget.querySelectorAll<HTMLButtonElement>("[data-modal-footer] button:not([disabled])");
+    const primary = buttons[buttons.length - 1];
+    if (primary) {
+        e.preventDefault();
+        primary.click();
+    }
+};
+
 export const GenericModal = ({
     title,
     description,
@@ -67,10 +86,10 @@ export const GenericModal = ({
     return (
         <Dialog open={isOpen} onOpenChange={onOpenChange}>
             {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
-            <DialogContent className={`${sizeClass[size]} p-0 gap-0 overflow-hidden`}>
+            <DialogContent onKeyDown={submitOnEnter} className={`${sizeClass[size]} p-0 gap-0 overflow-hidden`}>
 
                 {/* Header */}
-                <DialogHeader className="px-6 py-5 border-b border-slate-100">
+                <DialogHeader className="px-6 py-4 border-b">
                     <DialogTitle className={`flex items-center gap-2 text-base font-semibold ${variantHeader[variant]}`}>
                         {icon && <span className="shrink-0">{icon}</span>}
                         {title}
@@ -92,7 +111,7 @@ export const GenericModal = ({
 
                 {/* Footer */}
                 {footer && (
-                    <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/60">
+                    <div data-modal-footer className="px-6 py-4 border-t bg-muted/40">
                         <DialogFooter>{footer}</DialogFooter>
                     </div>
                 )}
@@ -119,7 +138,7 @@ interface ConfirmModalProps {
 const confirmVariantStyles = {
     danger:  "bg-rose-600 hover:bg-rose-700 text-white",
     warning: "bg-amber-500 hover:bg-amber-600 text-white",
-    default: "bg-indigo-600 hover:bg-indigo-700 text-white",
+    default: "",
 };
 
 const confirmIcons = {

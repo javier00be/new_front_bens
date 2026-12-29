@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -135,14 +136,11 @@ const SimpleConfigSection = ({ endpoint, label, placeholder }: SimpleConfigSecti
 
             {/* List */}
             {isLoading ? (
-                <div className="flex items-center gap-2 py-4 text-slate-400 text-sm">
-                    <div className="w-4 h-4 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
-                    Cargando...
-                </div>
+                <TableSkeleton rows={4} cols={3} />
             ) : items.length === 0 ? (
                 <p className="text-sm text-slate-400 py-4 text-center">Sin registros. Agrega el primero.</p>
             ) : (
-                <div className="divide-y divide-slate-50 border border-slate-100 rounded-xl overflow-hidden">
+                <div className="divide-y divide-slate-50 border border-slate-100 rounded-lg overflow-hidden">
                     {items.map(item => (
                         <div key={item.id} className="flex items-center gap-3 px-4 py-2.5 bg-white hover:bg-slate-50/80 transition-colors">
                             {editingId === item.id ? (
@@ -173,7 +171,7 @@ const SimpleConfigSection = ({ endpoint, label, placeholder }: SimpleConfigSecti
                                     <span className="flex-1 text-sm font-medium text-slate-700">{item.nombre}</span>
                                     <button
                                         onClick={() => { setEditingId(item.id); setEditNombre(item.nombre); }}
-                                        className="w-7 h-7 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
+                                        className="w-7 h-7 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
                                         title="Editar"
                                     >
                                         <Pencil className="w-3 h-3" />
@@ -314,14 +312,11 @@ const TipoDocumentoSection = () => {
             )}
 
             {isLoading ? (
-                <div className="flex items-center gap-2 py-4 text-slate-400 text-sm">
-                    <div className="w-4 h-4 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
-                    Cargando...
-                </div>
+                <TableSkeleton rows={4} cols={3} />
             ) : items.length === 0 ? (
                 <p className="text-sm text-slate-400 py-4 text-center">Sin registros.</p>
             ) : (
-                <div className="divide-y divide-slate-50 border border-slate-100 rounded-xl overflow-hidden">
+                <div className="divide-y divide-slate-50 border border-slate-100 rounded-lg overflow-hidden">
                     {items.map(item => (
                         <div key={item.id} className="flex items-center gap-3 px-4 py-2.5 bg-white hover:bg-slate-50/80 transition-colors">
                             {editingId === item.id ? (
@@ -355,7 +350,7 @@ const TipoDocumentoSection = () => {
                                     <span className="flex-1 text-sm text-slate-700">{item.nombre}</span>
                                     <button
                                         onClick={() => { setEditingId(item.id); setEditNombre(item.nombre); setEditAbrev(item.abreviatura); }}
-                                        className="w-7 h-7 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
+                                        className="w-7 h-7 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
                                     >
                                         <Pencil className="w-3 h-3" />
                                     </button>
@@ -494,14 +489,11 @@ const TipoComprobanteSection = () => {
             )}
 
             {isLoading ? (
-                <div className="flex items-center gap-2 py-4 text-slate-400 text-sm">
-                    <div className="w-4 h-4 border-2 border-slate-300 border-t-transparent rounded-full animate-spin" />
-                    Cargando...
-                </div>
+                <TableSkeleton rows={4} cols={3} />
             ) : items.length === 0 ? (
                 <p className="text-sm text-slate-400 py-4 text-center">Sin registros.</p>
             ) : (
-                <div className="divide-y divide-slate-50 border border-slate-100 rounded-xl overflow-hidden">
+                <div className="divide-y divide-slate-50 border border-slate-100 rounded-lg overflow-hidden">
                     {items.map(item => (
                         <div key={item.id} className="flex items-center gap-3 px-4 py-2.5 bg-white hover:bg-slate-50/80 transition-colors">
                             {editingId === item.id ? (
@@ -535,7 +527,7 @@ const TipoComprobanteSection = () => {
                                     <span className="flex-1 text-sm text-slate-700">{item.nombre}</span>
                                     <button
                                         onClick={() => { setEditingId(item.id); setEditNombre(item.nombre); setEditAbrev(item.abreviatura); }}
-                                        className="w-7 h-7 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
+                                        className="w-7 h-7 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
                                     >
                                         <Pencil className="w-3 h-3" />
                                     </button>
@@ -587,27 +579,25 @@ export const SettingsDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-800 via-slate-700 to-slate-800 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(148,163,184,0.15),transparent_60%)]" />
-                <div className="relative">
-                    <p className="text-slate-400 text-xs font-semibold uppercase tracking-widest mb-1">Sistema</p>
+            <div className="erp-page-header">
+                <div>
                     <div className="flex items-center gap-3">
-                        <Settings className="w-6 h-6 text-slate-300" />
-                        <h1 className="text-2xl font-bold text-white">Configuración</h1>
+                        <Settings className="w-5 h-5 text-muted-foreground" />
+                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Configuración</h1>
                     </div>
-                    <p className="text-slate-400 text-sm mt-1">Administra los valores base del sistema: documentos, categorías, tallas y más.</p>
+                    <p className="mt-1 text-[13px] text-muted-foreground">Administra los valores base del sistema: documentos, categorías, tallas y más.</p>
                 </div>
             </div>
 
-            <div className="flex gap-6">
+            <div className="flex flex-col gap-6 md:flex-row">
                 {/* Sidebar nav */}
-                <div className="w-56 shrink-0">
+                <div className="w-full shrink-0 md:w-56">
                     <nav className="space-y-1">
                         {TABS.map(tab => (
                             <button
                                 key={tab.key}
                                 onClick={() => setActiveTab(tab.key)}
-                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-colors text-sm ${
+                                className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors text-sm ${
                                     activeTab === tab.key
                                         ? "bg-slate-900 text-white shadow-sm"
                                         : "text-slate-600 hover:bg-slate-100"
@@ -624,7 +614,7 @@ export const SettingsDashboard = () => {
 
                 {/* Content */}
                 <div className="flex-1 min-w-0">
-                    <Card className="border border-slate-100 shadow-sm rounded-2xl">
+                    <Card className="border border-slate-100 shadow-sm rounded-lg">
                         <CardContent className="p-6">
                             <div className="mb-5">
                                 <div className="flex items-center gap-2 mb-1">

@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, Fragment } from "react";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -139,10 +140,7 @@ const VariantsModal = ({
             }
         >
             {isLoading ? (
-                <div className="flex flex-col items-center justify-center py-12">
-                    <div className="w-8 h-8 border-4 border-indigo-200 border-t-indigo-500 rounded-full animate-spin mb-3" />
-                    <p className="text-sm text-slate-400">Cargando variantes...</p>
-                </div>
+                <TableSkeleton rows={4} cols={5} />
             ) : variants.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-12 text-slate-400">
                     <PackageOpen className="w-10 h-10 mb-3 opacity-30" />
@@ -175,7 +173,7 @@ const VariantsModal = ({
                                                         <span className="text-xs text-slate-400">S/</span>
                                                         <Input
                                                             type="number" min={0} step={0.01}
-                                                            className="h-6 w-20 text-xs text-right rounded-lg border-indigo-300"
+                                                            className="h-6 w-20 text-xs text-right rounded-lg border-neutral-300"
                                                             value={editingTallaPrecio}
                                                             onChange={e => onTallaPrecioChange(e.target.value)}
                                                             onKeyDown={e => {
@@ -185,7 +183,7 @@ const VariantsModal = ({
                                                             autoFocus
                                                         />
                                                         <button onClick={() => onSavePrecio(group.tallaId)} title="Guardar precio"
-                                                            className="w-6 h-6 rounded-md bg-indigo-600 hover:bg-indigo-700 flex items-center justify-center text-white transition-colors">
+                                                            className="w-6 h-6 rounded-md flex items-center justify-center text-white transition-colors">
                                                             <Check className="w-3 h-3" />
                                                         </button>
                                                         <button onClick={onCancelEditPrecio} title="Cancelar"
@@ -201,7 +199,7 @@ const VariantsModal = ({
                                                         <button
                                                             onClick={() => onStartEditPrecio(group.tallaId, group.precio)}
                                                             title="Editar precio de talla"
-                                                            className="w-6 h-6 rounded-md bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
+                                                            className="w-6 h-6 rounded-md bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
                                                         >
                                                             <Edit2 className="w-3 h-3" />
                                                         </button>
@@ -215,7 +213,7 @@ const VariantsModal = ({
                                 {group.items.map(item => (
                                     <tr
                                         key={item.id}
-                                        className={`transition-colors ${editingId === item.id ? "bg-indigo-50/60" : "hover:bg-slate-50/50"}`}
+                                        className={`transition-colors ${editingId === item.id ? "bg-neutral-100/60" : "hover:bg-slate-50/50"}`}
                                     >
                                         <td className="py-3 pl-4 pr-4">
                                             <ColorDot nombre={item.color?.nombre} />
@@ -231,7 +229,7 @@ const VariantsModal = ({
                                                     </button>
                                                     <Input
                                                         type="number" min={0}
-                                                        className="h-7 w-16 text-xs text-center rounded-lg border-indigo-300"
+                                                        className="h-7 w-16 text-xs text-center rounded-lg border-neutral-300"
                                                         value={editingStock}
                                                         onChange={e => onStockChange(e.target.value)}
                                                         onKeyDown={e => {
@@ -264,7 +262,7 @@ const VariantsModal = ({
                                             {editingId === item.id ? (
                                                 <div className="flex items-center gap-1">
                                                     <button onClick={() => onSaveStock(item.id)} title="Guardar"
-                                                        className="w-8 h-8 rounded-lg bg-indigo-600 hover:bg-indigo-700 flex items-center justify-center text-white transition-colors">
+                                                        className="w-8 h-8 rounded-lg flex items-center justify-center text-white transition-colors">
                                                         <Check className="w-3.5 h-3.5" />
                                                     </button>
                                                     <button onClick={onCancelEditStock} title="Cancelar"
@@ -274,7 +272,7 @@ const VariantsModal = ({
                                                 </div>
                                             ) : (
                                                 <button onClick={() => onStartEditStock(item.id, item.stock)} title="Editar stock"
-                                                    className="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors">
+                                                    className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors">
                                                     <Edit2 className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
@@ -302,7 +300,7 @@ export const InventoryDashboard = () => {
     const [isLoadingVariants, setIsLoadingVariants] = useState(false);
 
     // Paginación y búsqueda (sobre productos)
-    const [search, setSearch]           = useState("");
+    const [search, setSearch]           = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
     const [currentPage, setCurrentPage] = useState(1);
 
     // Edición inline de stock por color y precio por talla (dentro del modal)
@@ -435,18 +433,15 @@ export const InventoryDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-slate-900 via-indigo-950 to-slate-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(99,102,241,0.3),transparent_60%)]" />
-                <div className="absolute bottom-0 left-0 right-0 h-px bg-linear-to-r from-transparent via-indigo-500/40 to-transparent" />
-                <div className="relative flex items-center justify-between">
+            <div className="erp-page-header">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-indigo-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Inventario</h1>
-                        <p className="text-slate-400 text-sm mt-1">
+                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Inventario</h1>
+                        <p className="mt-1 text-[13px] text-muted-foreground">
                             Selecciona un producto para ver y gestionar su stock por talla y color
                         </p>
                     </div>
-                    <Button asChild className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm transition-all">
+                    <Button asChild size="sm" className="gap-1.5">
                         <Link to="/admin/products">
                             <Plus className="w-4 h-4 mr-2" /> Agregar Producto
                         </Link>
@@ -455,32 +450,30 @@ export const InventoryDashboard = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-4">
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+                <Card className="overflow-hidden">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-indigo-500 to-violet-600 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Total productos</p>
-                                    <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
-                                        <Layers className="w-4 h-4 text-indigo-700" />
+                                    <p className="text-xs font-medium text-muted-foreground">Total productos</p>
+                                    <div className="w-8 h-8 rounded-lg bg-neutral-100 flex items-center justify-center">
+                                        <Layers className="w-4 h-4 text-neutral-900" />
                                     </div>
                                 </div>
-                                <p className="text-3xl font-bold text-indigo-700 tabular-nums">{totalProductos}</p>
+                                <p className="text-3xl font-bold text-neutral-900 tabular-nums">{totalProductos}</p>
                                 <p className="text-xs text-slate-400 mt-1">en catálogo</p>
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <Card className="overflow-hidden">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-emerald-500 to-teal-600 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Con tallas</p>
+                                    <p className="text-xs font-medium text-muted-foreground">Con tallas</p>
                                     <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
                                         <Package2 className="w-4 h-4 text-emerald-700" />
                                     </div>
@@ -492,13 +485,12 @@ export const InventoryDashboard = () => {
                     </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <Card className="overflow-hidden">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-amber-500 to-orange-500 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Con colores</p>
+                                    <p className="text-xs font-medium text-muted-foreground">Con colores</p>
                                     <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center">
                                         <TrendingDown className="w-4 h-4 text-amber-700" />
                                     </div>
@@ -510,13 +502,12 @@ export const InventoryDashboard = () => {
                     </CardContent>
                 </Card>
 
-                <Card className="border-0 shadow-sm overflow-hidden hover:shadow-md transition-shadow">
+                <Card className="overflow-hidden">
                     <CardContent className="p-0">
                         <div className="flex items-stretch">
-                            <div className="w-1.5 bg-linear-to-b from-rose-500 to-pink-600 rounded-l-xl shrink-0" />
                             <div className="flex-1 px-5 py-4">
                                 <div className="flex items-center justify-between mb-3">
-                                    <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">Sin variantes</p>
+                                    <p className="text-xs font-medium text-muted-foreground">Sin variantes</p>
                                     <div className="w-8 h-8 rounded-lg bg-rose-50 flex items-center justify-center">
                                         <AlertTriangle className="w-4 h-4 text-rose-700" />
                                     </div>
@@ -530,14 +521,14 @@ export const InventoryDashboard = () => {
             </div>
 
             {/* Tabla de productos */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden">
+                <CardHeader className="px-3.5 py-3 border-b">
                     <div className="flex items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-sm">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                             <Input
                                 placeholder="Buscar por nombre, SKU o categoría..."
-                                className="pl-9 h-9 text-sm bg-slate-50 border-slate-200 rounded-xl focus:bg-white"
+                                className="pl-9 h-9 text-sm bg-slate-50 border-slate-200 rounded-lg focus:bg-white"
                                 value={search}
                                 onChange={e => handleSearch(e.target.value)}
                             />
@@ -570,7 +561,7 @@ export const InventoryDashboard = () => {
                         </table>
                     ) : filtered.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-24">
-                            <div className="w-20 h-20 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
+                            <div className="w-20 h-20 rounded-lg bg-slate-100 flex items-center justify-center mb-4">
                                 <PackageOpen className="w-10 h-10 text-slate-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-1">
@@ -580,11 +571,11 @@ export const InventoryDashboard = () => {
                                 {search ? `No se encontraron productos para "${search}"` : "Agrega productos para gestionar el inventario"}
                             </p>
                             {!search ? (
-                                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl" asChild>
+                                <Button size="sm" className="text-white rounded-lg" asChild>
                                     <Link to="/admin/products"><Plus className="w-3.5 h-3.5 mr-1.5" />Ir a Productos</Link>
                                 </Button>
                             ) : (
-                                <Button size="sm" variant="outline" className="rounded-xl" onClick={() => handleSearch("")}>
+                                <Button size="sm" variant="outline" className="rounded-lg" onClick={() => handleSearch("")}>
                                     Limpiar búsqueda
                                 </Button>
                             )}
@@ -612,7 +603,7 @@ export const InventoryDashboard = () => {
                                             >
                                                 <td className="px-5 py-4">
                                                     <div className="flex flex-col gap-0.5">
-                                                        <span className="font-semibold text-slate-800 text-sm group-hover:text-indigo-600 transition-colors">
+                                                        <span className="font-semibold text-slate-800 text-sm group-hover:text-neutral-900 transition-colors">
                                                             {product.nombre}
                                                         </span>
                                                         {product.sku && (
@@ -684,7 +675,7 @@ export const InventoryDashboard = () => {
                                                             to="/admin/products"
                                                             state={{ editProductId: product.id }}
                                                             title="Editar producto"
-                                                            className="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
+                                                            className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
                                                         >
                                                             <Pencil className="w-3.5 h-3.5" />
                                                         </Link>

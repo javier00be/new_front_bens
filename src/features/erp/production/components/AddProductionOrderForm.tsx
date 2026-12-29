@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { FormSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,10 +55,7 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
     };
 
     if (loadingData) return (
-        <div className="py-12 flex items-center justify-center gap-3 text-slate-400">
-            <div className="w-6 h-6 border-2 border-green-400 border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm">Cargando datos...</span>
-        </div>
+        <FormSkeleton />
     );
 
     return (
@@ -134,7 +132,7 @@ export const AddProductionOrderForm = ({ onSuccess, onCancel }: Props) => {
                 <Button
                     type="submit"
                     disabled={isSubmitting || !productoId || !tallaId || !colorId}
-                    className="bg-green-600 hover:bg-green-700"
+                   
                 >
                     {isSubmitting ? "Guardando..." : "Crear Orden"}
                 </Button>

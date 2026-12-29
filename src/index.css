@@ -51,14 +51,15 @@
 }
 
 :root {
-    --radius: 0.625rem;
+    --radius: 0.5rem;
     --background: oklch(1 0 0);
     --foreground: oklch(0.145 0 0);
     --card: oklch(1 0 0);
     --card-foreground: oklch(0.145 0 0);
     --popover: oklch(1 0 0);
     --popover-foreground: oklch(0.145 0 0);
-    --primary: oklch(29.438% 0.15045 273.936);
+    /* Negro de marca: botones, enlaces activos y foco */
+    --primary: oklch(0.145 0 0);
     --primary-foreground: oklch(0.985 0 0);
     --secondary: oklch(0.97 0 0);
     --secondary-foreground: oklch(0.205 0 0);
@@ -69,20 +70,21 @@
     --destructive: oklch(0.577 0.245 27.325);
     --border: oklch(0.922 0 0);
     --input: oklch(0.922 0 0);
-    --ring: oklch(0.708 0 0);
+    --ring: oklch(0.556 0 0);
     --chart-1: oklch(0.646 0.222 41.116);
     --chart-2: oklch(0.6 0.118 184.704);
     --chart-3: oklch(0.398 0.07 227.392);
     --chart-4: oklch(0.828 0.189 84.429);
     --chart-5: oklch(0.769 0.188 70.08);
-    --sidebar: oklch(0.985 0 0);
-    --sidebar-foreground: oklch(0.145 0 0);
-    --sidebar-primary: oklch(0.205 0 0);
-    --sidebar-primary-foreground: oklch(0.985 0 0);
-    --sidebar-accent: oklch(0.97 0 0);
-    --sidebar-accent-foreground: oklch(0.205 0 0);
-    --sidebar-border: oklch(0.922 0 0);
-    --sidebar-ring: oklch(0.708 0 0);
+    /* Menú lateral del ERP: negro con texto blanco, como sass_fac */
+    --sidebar: oklch(0.145 0 0);
+    --sidebar-foreground: oklch(1 0 0);
+    --sidebar-primary: oklch(1 0 0 / 14%);
+    --sidebar-primary-foreground: oklch(1 0 0);
+    --sidebar-accent: oklch(1 0 0 / 8%);
+    --sidebar-accent-foreground: oklch(1 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(1 0 0 / 40%);
 }
 
 .dark {
@@ -92,8 +94,8 @@
     --card-foreground: oklch(0.985 0 0);
     --popover: oklch(0.205 0 0);
     --popover-foreground: oklch(0.985 0 0);
-    --primary: oklch(33.154% 0.09918 270.357);
-    --primary-foreground: oklch(10.575% 0.0434 29.223);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.145 0 0);
     --secondary: oklch(0.269 0 0);
     --secondary-foreground: oklch(0.985 0 0);
     --muted: oklch(0.269 0 0);
@@ -157,3 +159,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ── ERP interno: estilo sobrio de sass_fac ──────────────────────────────────
+   Sin capa a propósito, para que estas reglas manden sobre las clases sueltas
+   de cada tabla y todas se vean iguales. Solo tocan tipografía y color, nunca
+   la alineación ni el ancho de las columnas. */
+.erp-app table { font-size: 13px; }
+.erp-app thead tr { background: color-mix(in oklab, var(--muted) 60%, transparent); }
+.erp-app th {
+    font-size: 11.5px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground);
+}
+.erp-app tbody tr { border-color: color-mix(in oklab, var(--border) 60%, transparent); }
+.erp-app tbody tr:hover { background: color-mix(in oklab, var(--muted) 45%, transparent); }
+.erp-app tbody tr:last-child { border-bottom-width: 0; }
+/* Las tablas anchas se desplazan dentro de su tarjeta en el celular. */
+.erp-app [data-slot="card-content"]:has(> table) { overflow-x: auto; }

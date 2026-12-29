@@ -84,17 +84,15 @@ export const PurchasesDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-amber-900 via-amber-800 to-orange-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(251,191,36,0.2),transparent_60%)]" />
-                <div className="relative flex items-center justify-between">
+            <div className="erp-page-header">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-amber-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Compras</h1>
-                        <p className="text-amber-200/70 text-sm mt-1">Registra órdenes de compra de insumos y productos terminados.</p>
+                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Compras</h1>
+                        <p className="mt-1 text-[13px] text-muted-foreground">Registra órdenes de compra de insumos y productos terminados.</p>
                     </div>
                     <Button
                         onClick={() => setIsModalOpen(true)}
-                        className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm"
+                        size="sm" className="gap-1.5"
                     >
                         <ShoppingCart className="w-4 h-4 mr-2" /> Nueva Compra
                     </Button>
@@ -102,23 +100,22 @@ export const PurchasesDashboard = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
                 {[
-                    { label: "Gasto total",   value: `S/ ${totalGastado.toFixed(2)}`, color: "amber",  bg: "bg-amber-50",  icon: <Layers className="w-4 h-4 text-amber-700" /> },
-                    { label: "De insumos",    value: comprasArticulo,                  color: "teal",   bg: "bg-teal-50",   icon: <Box className="w-4 h-4 text-teal-700" /> },
-                    { label: "De productos",  value: comprasProducto,                  color: "indigo", bg: "bg-indigo-50", icon: <Package className="w-4 h-4 text-indigo-700" /> },
-                    { label: "Anuladas",      value: anuladas.length,                  color: "rose",   bg: "bg-rose-50",   icon: <BanIcon className="w-4 h-4 text-rose-600" /> },
-                ].map(({ label, value, color, bg, icon }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    { label: "Gasto total",   value: `S/ ${totalGastado.toFixed(2)}`, color: "amber",  bg: "bg-muted",  icon: <Layers className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "De insumos",    value: comprasArticulo,                  color: "teal",   bg: "bg-muted",   icon: <Box className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "De productos",  value: comprasProducto,                  color: "indigo", bg: "bg-muted", icon: <Package className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Anuladas",      value: anuladas.length,                  color: "rose",   bg: "bg-muted",   icon: <BanIcon className="w-4 h-4 text-muted-foreground" /> },
+                ].map(({ label, value, bg, icon }) => (
+                    <Card key={label} className="overflow-hidden">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
+                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -127,8 +124,8 @@ export const PurchasesDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden">
+                <CardHeader className="px-3.5 py-3 border-b">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Historial de Compras</CardTitle>
@@ -153,11 +150,11 @@ export const PurchasesDashboard = () => {
                         </table>
                     ) : purchases.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-16 h-16 rounded-2xl bg-amber-50 flex items-center justify-center mb-4">
-                                <ShoppingCart className="w-8 h-8 text-amber-300" />
+                            <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-4">
+                                <ShoppingCart className="w-8 h-8 text-muted-foreground/60" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-4">Sin compras registradas</p>
-                            <Button size="sm" className="bg-amber-600 hover:bg-amber-700" onClick={() => setIsModalOpen(true)}>
+                            <Button size="sm" onClick={() => setIsModalOpen(true)}>
                                 <ShoppingCart className="w-3.5 h-3.5 mr-1.5" /> Registrar primera compra
                             </Button>
                         </div>
@@ -204,7 +201,7 @@ export const PurchasesDashboard = () => {
                                                             <Box className="w-3 h-3" /> Insumo
                                                         </span>
                                                     ) : (
-                                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-indigo-100 text-indigo-700 border border-indigo-200 uppercase">
+                                                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-neutral-100 text-neutral-900 border border-neutral-200 uppercase">
                                                             <Package className="w-3 h-3" /> Producto
                                                         </span>
                                                     )}

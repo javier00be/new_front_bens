@@ -1,80 +1,51 @@
-import { useLocation, useNavigate } from "react-router-dom";
-import { Menu, Bell, LogOut } from "lucide-react";
-import { menuItems } from "./Sidebar";
+import { useLocation } from "react-router-dom";
+import { Menu, Search } from "lucide-react";
+import { menuItems, isMenuItemActive } from "./menu";
 import { useSidebar } from "@/contexts/SidebarContext";
-import { useAuth } from "@/contexts/AuthContext";
-import { Button } from "@/components/ui/button";
 
-const ROL_LABEL: Record<string, string> = {
-    ADMINISTRADOR: "Administrador",
-    VENDEDOR: "Vendedor",
-    CLIENTE: "Cliente",
-};
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
 
-export const Header = () => {
+export const Header = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
     const location = useLocation();
-    const navigate = useNavigate();
     const { toggleSidebar, toggleMobileSidebar } = useSidebar();
-    const { user, logout } = useAuth();
 
+    // En escritorio el botón pliega el menú; en el celular lo abre como cajón.
     const handleToggleMenu = () => {
-        toggleSidebar();
-        toggleMobileSidebar();
+        if (window.matchMedia("(min-width: 1024px)").matches) toggleSidebar();
+        else toggleMobileSidebar();
     };
 
-    const currentRoute = menuItems.find(
-        (item) =>
-            location.pathname === item.path ||
-            (location.pathname.startsWith(item.path) && item.path !== "/admin")
-    );
-
-    const handleLogout = () => {
-        logout();
-        navigate("/login");
-    };
-
-    const initials = user?.correo?.charAt(0).toUpperCase() ?? "U";
+    const current = [...menuItems].reverse().find((item) => isMenuItemActive(location.pathname, item.path));
 
     return (
-        <header className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-10">
-            <div className="flex items-center gap-4">
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleToggleMenu}
-                    className="text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                >
-                    <Menu className="w-5 h-5" />
-                </Button>
-                <h2 className="text-lg font-bold text-slate-800">
-                    {currentRoute?.label || "Panel de Control"}
-                </h2>
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b bg-background/95 px-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-5">
+            <button
+                type="button"
+                onClick={handleToggleMenu}
+                aria-label="Mostrar u ocultar el menú"
+                className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+                <Menu className="h-[18px] w-[18px]" />
+            </button>
+
+            <div className="min-w-0 flex-1 leading-tight">
+                {current?.group && <p className="hidden text-[11px] text-muted-foreground sm:block">{current.group}</p>}
+                <h2 className="truncate text-[14px] font-semibold">{current?.label ?? "Panel de control"}</h2>
             </div>
 
-            <div className="flex items-center gap-4">
-                <Button variant="ghost" size="icon" className="text-slate-400 hover:text-indigo-600">
-                    <Bell className="w-5 h-5" />
-                </Button>
-                <div className="h-8 w-px bg-slate-200 mx-2" />
-                <div className="flex items-center gap-3 pl-2">
-                    <div className="text-right hidden sm:block">
-                        <p className="text-sm font-bold text-slate-800 leading-none">{user?.correo ?? "—"}</p>
-                        <p className="text-xs text-slate-500 mt-1">{ROL_LABEL[user?.rol ?? ""] ?? "—"}</p>
-                    </div>
-                    <div className="w-9 h-9 rounded-full bg-indigo-600 flex items-center justify-center text-white font-bold border-2 border-indigo-100 shadow-sm text-sm select-none">
-                        {initials}
-                    </div>
-                </div>
-                <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleLogout}
-                    className="text-slate-400 hover:text-red-500 hover:bg-red-50"
-                    title="Cerrar sesión"
-                >
-                    <LogOut className="w-5 h-5" />
-                </Button>
-            </div>
+            {/* Buscador: abre la paleta con Ctrl+K o ⌘K */}
+            <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Buscar (Ctrl+K)"
+                className="flex h-9 items-center gap-2 rounded-md border bg-muted/40 px-2.5 text-[13px] text-muted-foreground transition-colors hover:bg-muted sm:w-64 sm:px-3"
+            >
+                <Search className="h-4 w-4 shrink-0" />
+                <span className="hidden flex-1 truncate text-left sm:block">Buscar…</span>
+                <kbd className="hidden shrink-0 items-center gap-0.5 whitespace-nowrap rounded border bg-background px-1.5 py-0.5 font-mono text-[10.5px] font-medium leading-none sm:inline-flex">
+                    {isMac ? "⌘" : "Ctrl"} K
+                </kbd>
+            </button>
         </header>
     );
 };

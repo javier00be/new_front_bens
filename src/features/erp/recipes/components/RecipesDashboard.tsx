@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { PageSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,10 +60,7 @@ export const RecipesDashboard = () => {
     const selectedProduct = products.find(p => p.id === selectedProductoId);
 
     if (loadingData) return (
-        <div className="flex items-center justify-center py-20 text-slate-400 gap-3">
-            <div className="w-6 h-6 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
-            <span className="text-sm">Cargando datos...</span>
-        </div>
+        <PageSkeleton />
     );
 
     return (
@@ -77,7 +75,7 @@ export const RecipesDashboard = () => {
                 <Card className="border shadow-sm">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <Layers className="w-4 h-4 text-purple-500" /> Productos
+                            <Layers className="w-4 h-4 text-neutral-900" /> Productos
                         </CardTitle>
                         <CardDescription className="text-xs">Selecciona un producto para ver su receta.</CardDescription>
                     </CardHeader>
@@ -86,7 +84,7 @@ export const RecipesDashboard = () => {
                             <button
                                 key={p.id}
                                 onClick={() => handleSelectProducto(p.id)}
-                                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedProductoId === p.id ? "bg-purple-100 text-purple-800 font-semibold" : "hover:bg-slate-50 text-slate-700"}`}
+                                className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors ${selectedProductoId === p.id ? "bg-neutral-100 text-neutral-900 font-semibold" : "hover:bg-slate-50 text-slate-700"}`}
                             >
                                 <div className="font-medium">{p.nombre}</div>
                                 {p.sku && <div className="text-xs text-slate-400">{p.sku}</div>}
@@ -99,7 +97,7 @@ export const RecipesDashboard = () => {
                 <Card className="border shadow-sm lg:col-span-2">
                     <CardHeader className="pb-3 border-b">
                         <CardTitle className="text-base flex items-center gap-2">
-                            <BookOpen className="w-4 h-4 text-purple-500" />
+                            <BookOpen className="w-4 h-4 text-neutral-900" />
                             {selectedProduct ? `Receta: ${selectedProduct.nombre}` : "Selecciona un producto"}
                         </CardTitle>
                         {selectedProduct && <CardDescription className="text-xs">Materiales necesarios por unidad fabricada.</CardDescription>}
@@ -116,9 +114,7 @@ export const RecipesDashboard = () => {
                             <>
                                 {/* Lista de materiales */}
                                 {isLoading ? (
-                                    <div className="py-6 flex justify-center">
-                                        <div className="w-5 h-5 border-2 border-purple-400 border-t-transparent rounded-full animate-spin" />
-                                    </div>
+                                    <TableSkeleton rows={3} cols={3} />
                                 ) : recipeItems.length === 0 ? (
                                     <div className="py-8 text-center text-slate-400 border-2 border-dashed border-slate-200 rounded-lg">
                                         <Package className="w-8 h-8 mx-auto mb-2 opacity-30" />
@@ -132,9 +128,9 @@ export const RecipesDashboard = () => {
                                             ))}
                                         </div>
                                         {recipeItems.map(item => (
-                                            <div key={item.id} className="grid grid-cols-[2fr_1fr_1fr_32px] gap-2 items-center bg-purple-50/50 rounded-lg px-3 py-2 border border-purple-100">
+                                            <div key={item.id} className="grid grid-cols-[2fr_1fr_1fr_32px] gap-2 items-center bg-neutral-100/50 rounded-lg px-3 py-2 border border-neutral-200">
                                                 <span className="text-sm font-medium text-slate-700">{item.articulo?.nombre ?? `Artículo #${item.articuloId}`}</span>
-                                                <span className="text-sm font-bold text-purple-700">{item.cantidad}</span>
+                                                <span className="text-sm font-bold text-neutral-900">{item.cantidad}</span>
                                                 <span className="text-xs text-slate-500">{item.articulo?.unidad ?? "—"}</span>
                                                 <button onClick={() => handleRemoveItem(item.id)}
                                                     className="w-7 h-7 flex items-center justify-center rounded text-slate-400 hover:bg-rose-50 hover:text-rose-500">
@@ -161,7 +157,7 @@ export const RecipesDashboard = () => {
                                             <Input type="number" min={0.001} step={0.001} placeholder="Cant." className="h-9 text-sm"
                                                 value={newCantidad} onChange={e => setNewCantidad(e.target.value)} />
                                         </div>
-                                        <Button onClick={handleAddItem} size="sm" className="h-9 bg-purple-600 hover:bg-purple-700 px-3">
+                                        <Button onClick={handleAddItem} size="sm" className="h-9 px-3">
                                             <Plus className="w-4 h-4" />
                                         </Button>
                                     </div>

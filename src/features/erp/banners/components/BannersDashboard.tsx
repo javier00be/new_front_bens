@@ -295,10 +295,10 @@ export const BannersDashboard = () => {
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
       {/* ── Encabezado Principal ── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-6 rounded-lg border border-slate-200/80 shadow-xs">
         <div>
           <div className="flex items-center gap-2.5 mb-1">
-            <span className="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+            <span className="p-2 rounded-lg bg-neutral-100 text-neutral-900">
               <LayoutTemplate size={22} />
             </span>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
@@ -314,7 +314,7 @@ export const BannersDashboard = () => {
           {(activeTab === "banners" || activeTab === "franjas") && (
             <Button
               onClick={handleOpenCreate}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-xl flex items-center gap-2 shadow-xs cursor-pointer"
+              className="text-white font-semibold text-xs px-4 py-2 rounded-lg flex items-center gap-2 shadow-xs cursor-pointer"
             >
               <Plus size={16} />
               {esFranja ? "Nueva franja" : "Nuevo Banner"}
@@ -330,13 +330,13 @@ export const BannersDashboard = () => {
           onClick={() => setActiveTab("banners")}
           className={`pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border-b-2 cursor-pointer ${
             activeTab === "banners"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-neutral-900 text-neutral-900"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
           <ImageIcon size={16} />
           Carrusel de Banners
-          <span className="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-extrabold">
+          <span className="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-900 font-extrabold">
             {activosDe("CARRUSEL")} activos
           </span>
         </button>
@@ -346,13 +346,13 @@ export const BannersDashboard = () => {
           onClick={() => setActiveTab("franjas")}
           className={`pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border-b-2 cursor-pointer ${
             activeTab === "franjas"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-neutral-900 text-neutral-900"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
           <Layers size={16} />
           Franjas promocionales
-          <span className="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-extrabold">
+          <span className="ml-1 text-[10px] px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-900 font-extrabold">
             {activosDe("FRANJA")} activas
           </span>
         </button>
@@ -362,7 +362,7 @@ export const BannersDashboard = () => {
           onClick={() => setActiveTab("sections")}
           className={`pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border-b-2 cursor-pointer ${
             activeTab === "sections"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-neutral-900 text-neutral-900"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
@@ -375,7 +375,7 @@ export const BannersDashboard = () => {
           onClick={() => setActiveTab("blocks")}
           className={`pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all border-b-2 cursor-pointer ${
             activeTab === "blocks"
-              ? "border-indigo-600 text-indigo-600"
+              ? "border-neutral-900 text-neutral-900"
               : "border-transparent text-slate-500 hover:text-slate-800"
           }`}
         >
@@ -399,12 +399,12 @@ export const BannersDashboard = () => {
               {[1, 2, 3].map((i) => (
                 <div
                   key={i}
-                  className="h-64 bg-slate-100 rounded-2xl animate-pulse"
+                  className="h-64 bg-slate-100 rounded-lg animate-pulse"
                 />
               ))}
             </div>
           ) : visibles.length === 0 ? (
-            <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-slate-300 p-8">
+            <div className="text-center py-16 bg-white rounded-lg border border-dashed border-slate-300 p-8">
               <ImageIcon className="mx-auto h-12 w-12 text-slate-300 mb-3" />
               <h3 className="text-base font-bold text-slate-800 mb-1">
                 {esFranja ? "No hay franjas configuradas" : "No hay banners configurados"}
@@ -414,7 +414,7 @@ export const BannersDashboard = () => {
               </p>
               <Button
                 onClick={handleOpenCreate}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-4 py-2 rounded-xl inline-flex items-center gap-2"
+                className="text-white font-semibold text-xs px-4 py-2 rounded-lg inline-flex items-center gap-2"
               >
                 <Plus size={15} />
                 {esFranja ? "Crear primera franja" : "Crear primer banner"}
@@ -425,7 +425,7 @@ export const BannersDashboard = () => {
               {visibles.map((b, index) => (
                 <Card
                   key={b.id}
-                  className={`overflow-hidden rounded-2xl border transition-all duration-200 hover:shadow-md ${
+                  className={`overflow-hidden rounded-lg border transition-all duration-200 hover:shadow-md ${
                     b.activo ? "border-slate-200" : "border-slate-200/60 opacity-60 bg-slate-50/50"
                   }`}
                 >
@@ -549,7 +549,7 @@ export const BannersDashboard = () => {
       {activeTab === "blocks" && <HomeBlocksPanel />}
 
       {activeTab === "sections" && (
-        <Card className="rounded-2xl border-slate-200">
+        <Card className="rounded-lg border-slate-200">
           <CardHeader>
             <CardTitle className="text-lg font-bold text-slate-900">
               Visibilidad de Secciones en la Pantalla Principal
@@ -562,7 +562,7 @@ export const BannersDashboard = () => {
             {/* 1. Carrusel Hero */}
             <div className="flex items-center justify-between pt-3 first:pt-0">
               <div className="flex items-start gap-3">
-                <span className="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 mt-0.5">
+                <span className="p-2.5 rounded-lg bg-neutral-100 text-neutral-900 mt-0.5">
                   <Sparkles size={18} />
                 </span>
                 <div>
@@ -585,7 +585,7 @@ export const BannersDashboard = () => {
             {/* 2. Beneficios */}
             <div className="flex items-center justify-between pt-4">
               <div className="flex items-start gap-3">
-                <span className="p-2.5 rounded-xl bg-emerald-50 text-emerald-600 mt-0.5">
+                <span className="p-2.5 rounded-lg bg-emerald-50 text-emerald-600 mt-0.5">
                   <Truck size={18} />
                 </span>
                 <div>
@@ -608,7 +608,7 @@ export const BannersDashboard = () => {
             {/* 3. Categorías */}
             <div className="flex items-center justify-between pt-4">
               <div className="flex items-start gap-3">
-                <span className="p-2.5 rounded-xl bg-purple-50 text-purple-600 mt-0.5">
+                <span className="p-2.5 rounded-lg bg-neutral-100 text-neutral-900 mt-0.5">
                   <ShoppingBag size={18} />
                 </span>
                 <div>
@@ -631,7 +631,7 @@ export const BannersDashboard = () => {
             {/* 4. Más Vendidos */}
             <div className="flex items-center justify-between pt-4">
               <div className="flex items-start gap-3">
-                <span className="p-2.5 rounded-xl bg-rose-50 text-rose-600 mt-0.5">
+                <span className="p-2.5 rounded-lg bg-rose-50 text-rose-600 mt-0.5">
                   <Flame size={18} />
                 </span>
                 <div>
@@ -654,7 +654,7 @@ export const BannersDashboard = () => {
             {/* 5. Banner Promocional */}
             <div className="flex items-center justify-between pt-4">
               <div className="flex items-start gap-3">
-                <span className="p-2.5 rounded-xl bg-amber-50 text-amber-600 mt-0.5">
+                <span className="p-2.5 rounded-lg bg-amber-50 text-amber-600 mt-0.5">
                   <ImageIcon size={18} />
                 </span>
                 <div>
@@ -678,7 +678,7 @@ export const BannersDashboard = () => {
               <Button
                 onClick={handleSaveSections}
                 disabled={savingSections}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs px-6 py-2.5 rounded-xl shadow-xs cursor-pointer"
+                className="text-white font-semibold text-xs px-6 py-2.5 rounded-lg shadow-xs cursor-pointer"
               >
                 {savingSections ? "Guardando..." : "Guardar Configuración de Secciones"}
               </Button>
@@ -692,7 +692,7 @@ export const BannersDashboard = () => {
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       {isModalOpen && createPortal(
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
+          <div className="bg-white rounded-lg max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
@@ -753,7 +753,7 @@ export const BannersDashboard = () => {
                     onChange={(e) => setImagenUrl(e.target.value)}
                     className="text-xs flex-1"
                   />
-                  <label className="shrink-0 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors border border-slate-200">
+                  <label className="shrink-0 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors border border-slate-200">
                     <Upload size={14} />
                     Subir foto
                     <input
@@ -766,7 +766,7 @@ export const BannersDashboard = () => {
                 </div>
 
                 {imagenUrl && (
-                  <div className="mt-2 aspect-[16/9] w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-900 relative">
+                  <div className="mt-2 aspect-[16/9] w-full rounded-lg overflow-hidden border border-slate-200 bg-slate-900 relative">
                     <img
                       src={imagenUrl}
                       alt="Vista previa"
@@ -863,7 +863,7 @@ export const BannersDashboard = () => {
               </div>
 
               {/* Switch Activo */}
-              <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+              <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-lg border border-slate-100">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800">
                     Publicar de inmediato
@@ -881,14 +881,14 @@ export const BannersDashboard = () => {
                   type="button"
                   variant="outline"
                   onClick={() => setIsModalOpen(false)}
-                  className="text-xs rounded-xl cursor-pointer"
+                  className="text-xs rounded-lg cursor-pointer"
                 >
                   Cancelar
                 </Button>
                 <Button
                   type="submit"
                   disabled={savingBanner}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-5 rounded-xl cursor-pointer"
+                  className="text-white text-xs font-semibold px-5 rounded-lg cursor-pointer"
                 >
                   {savingBanner
                     ? "Guardando..."

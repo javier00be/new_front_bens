@@ -92,7 +92,7 @@ export const LoginForm = () => {
                                 placeholder="usuario@empresa.com"
                                 {...register("correo")}
                                 className={`w-full border rounded-lg px-3.5 py-2.5 text-sm outline-none transition-all
-                                    focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
+                                    focus:ring-2 focus:ring-neutral-400 focus:border-neutral-500
                                     ${errors.correo ? "border-red-400 bg-red-50" : "border-slate-300 bg-white"}`}
                             />
                             {errors.correo && (
@@ -113,7 +113,7 @@ export const LoginForm = () => {
                                     placeholder="••••••••"
                                     {...register("password")}
                                     className={`w-full border rounded-lg px-3.5 py-2.5 pr-11 text-sm outline-none transition-all
-                                        focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
+                                        focus:ring-2 focus:ring-neutral-400 focus:border-neutral-500
                                         ${errors.password ? "border-red-400 bg-red-50" : "border-slate-300 bg-white"}`}
                                 />
                                 <button
@@ -134,7 +134,7 @@ export const LoginForm = () => {
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="w-full flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400
+                            className="w-full flex items-center justify-center gap-2 bg-neutral-900 hover:bg-neutral-800 disabled:bg-neutral-400
                                 text-white font-medium rounded-lg py-2.5 text-sm transition-colors"
                         >
                             {isSubmitting ? (
@@ -154,7 +154,7 @@ export const LoginForm = () => {
                     {/* Link a registro */}
                     <p className="text-center text-sm text-slate-500">
                         ¿No tienes cuenta?{" "}
-                        <Link to="/register" className="text-indigo-600 font-medium hover:underline">
+                        <Link to="/register" className="text-neutral-900 font-medium hover:underline">
                             Regístrate aquí
                         </Link>
                     </p>

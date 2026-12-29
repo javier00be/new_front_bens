@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,7 +97,7 @@ export const ItemsDashboard = () => {
     const [editingItem, setEditingItem]     = useState<Item | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<Item | null>(null);
     const [isDeleting, setIsDeleting]       = useState(false);
-    const [search, setSearch]               = useState("");
+    const [search, setSearch]               = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
 
     const filtered = items.filter(i =>
         i.nombre.toLowerCase().includes(search.toLowerCase()) ||
@@ -131,17 +132,15 @@ export const ItemsDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="relative overflow-hidden rounded-2xl bg-linear-to-br from-teal-900 via-teal-800 to-emerald-900 px-8 py-7 shadow-xl">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(20,184,166,0.3),transparent_60%)]" />
-                <div className="relative flex items-center justify-between">
+            <div className="erp-page-header">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-teal-300 text-xs font-semibold uppercase tracking-widest mb-1">Módulo ERP</p>
-                        <h1 className="text-2xl font-bold text-white">Insumos</h1>
-                        <p className="text-teal-200/70 text-sm mt-1">Administra las materias primas y artículos de tu almacén.</p>
+                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Insumos</h1>
+                        <p className="mt-1 text-[13px] text-muted-foreground">Administra las materias primas y artículos de tu almacén.</p>
                     </div>
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        className="bg-white/10 hover:bg-white/20 text-white border border-white/20 shadow-lg backdrop-blur-sm"
+                        size="sm" className="gap-1.5"
                     >
                         <PackagePlus className="w-4 h-4 mr-2" /> Nuevo Insumo
                     </Button>
@@ -149,22 +148,21 @@ export const ItemsDashboard = () => {
             </div>
 
             {/* Stats */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
                 {[
-                    { label: "Total insumos", value: items.length, color: "teal", icon: <Package className="w-4 h-4 text-teal-700" /> },
-                    { label: "Stock total", value: totalStock, color: "emerald", icon: <Layers className="w-4 h-4 text-emerald-700" /> },
-                    { label: "Valor prom.", value: items.length ? `S/ ${(items.reduce((s,i) => s + i.precio, 0) / items.length).toFixed(2)}` : "—", color: "cyan", icon: <Tag className="w-4 h-4 text-cyan-700" /> },
-                ].map(({ label, value, color, icon }) => (
-                    <Card key={label} className="border-0 shadow-sm overflow-hidden">
+                    { label: "Total insumos", value: items.length, color: "teal", icon: <Package className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Stock total", value: totalStock, color: "emerald", icon: <Layers className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Valor prom.", value: items.length ? `S/ ${(items.reduce((s,i) => s + i.precio, 0) / items.length).toFixed(2)}` : "—", color: "cyan", icon: <Tag className="w-4 h-4 text-muted-foreground" /> },
+                ].map(({ label, value, icon }) => (
+                    <Card key={label} className="overflow-hidden">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
-                                <div className={`w-1.5 bg-${color}-500 rounded-l-xl shrink-0`} />
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">{label}</p>
-                                        <div className={`w-8 h-8 rounded-lg bg-${color}-50 flex items-center justify-center`}>{icon}</div>
+                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                                        <div className="w-8 h-8 rounded-md bg-muted flex items-center justify-center">{icon}</div>
                                     </div>
-                                    <p className={`text-2xl font-bold text-${color}-700 tabular-nums`}>{value}</p>
+                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -173,14 +171,14 @@ export const ItemsDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="border border-slate-100 shadow-sm rounded-2xl overflow-hidden">
-                <CardHeader className="px-6 py-4 border-b border-slate-100 bg-white">
+            <Card className="overflow-hidden">
+                <CardHeader className="px-3.5 py-3 border-b">
                     <div className="flex items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-sm">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
                             <Input
                                 placeholder="Buscar por nombre, unidad..."
-                                className="pl-9 h-9 text-sm bg-slate-50 border-slate-200 rounded-xl"
+                                className="pl-8 h-8 text-[13px]"
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                             />
@@ -195,20 +193,17 @@ export const ItemsDashboard = () => {
                 </CardHeader>
                 <CardContent className="p-0">
                     {isLoading ? (
-                        <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
-                            <div className="w-5 h-5 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" />
-                            <span className="text-sm">Cargando insumos...</span>
-                        </div>
+                        <TableSkeleton />
                     ) : filtered.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-16 h-16 rounded-2xl bg-teal-50 flex items-center justify-center mb-4">
-                                <Package className="w-8 h-8 text-teal-300" />
+                            <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-4">
+                                <Package className="w-8 h-8 text-muted-foreground/60" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-4">
                                 {search ? `Sin resultados para "${search}"` : "Sin insumos registrados"}
                             </p>
                             {!search && (
-                                <Button size="sm" className="bg-teal-600 hover:bg-teal-700" onClick={() => setIsCreateOpen(true)}>
+                                <Button size="sm" onClick={() => setIsCreateOpen(true)}>
                                     <PackagePlus className="w-3.5 h-3.5 mr-1.5" /> Agregar insumo
                                 </Button>
                             )}
@@ -254,7 +249,7 @@ export const ItemsDashboard = () => {
                                                 <div className="flex items-center gap-1">
                                                     <button
                                                         onClick={() => setEditingItem(item)}
-                                                        className="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
+                                                        className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
                                                         title="Editar"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />
