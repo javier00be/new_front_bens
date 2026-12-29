@@ -45,7 +45,7 @@ interface GenericModalProps {
     size?: keyof typeof sizeClass;
     /** El cuerpo del modal tiene scroll interno */
     scrollable?: boolean;
-    /** Altura máxima del área scrollable (default 65vh) */
+    /** Altura máxima del área scrollable (default 65dvh) */
     maxBodyHeight?: string;
     children: React.ReactNode;
 }
@@ -80,7 +80,7 @@ export const GenericModal = ({
     footer,
     size = "md",
     scrollable = false,
-    maxBodyHeight = "65vh",
+    maxBodyHeight = "65dvh",
     children,
 }: GenericModalProps) => {
     return (

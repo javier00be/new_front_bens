@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "@/features/shared/Sidebar";
 import { Header } from "@/features/shared/Header";
@@ -9,6 +9,12 @@ import { PageLoader } from "@/components/shared/PageLoader";
 export const ERPLayout = () => {
     const location = useLocation();
     const [searchOpen, setSearchOpen] = useState(false);
+    const mainRef = useRef<HTMLElement>(null);
+
+    // En el ERP desplaza el contenido, no la ventana: cada pantalla nueva empieza arriba.
+    useLayoutEffect(() => {
+        mainRef.current?.scrollTo(0, 0);
+    }, [location.key]);
 
     // Ctrl+K en Windows y Linux, ⌘K en Mac, desde cualquier pantalla del ERP.
     useEffect(() => {
@@ -30,7 +36,7 @@ export const ERPLayout = () => {
 
     return (
         <SidebarProvider>
-            <div className="h-screen flex bg-background overflow-hidden">
+            <div className="h-dvh flex bg-background overflow-hidden">
                 {/* Sidebar */}
                 <Sidebar />
 
@@ -40,7 +46,7 @@ export const ERPLayout = () => {
                     <Header onOpenSearch={() => setSearchOpen(true)} />
 
                     {/* Page Content */}
-                    <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto">
+                    <main ref={mainRef} className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto">
                         <Suspense fallback={<PageLoader />}>
                             {/* La clave vuelve a montar la pantalla al buscar, aunque ya estés en ella */}
                             <Outlet key={location.key} />

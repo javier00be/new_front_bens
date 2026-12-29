@@ -481,7 +481,7 @@ const Navbar = () => {
             )}
 
             {menuOpen && (
-                <nav className="md:hidden border-t border-slate-200 px-4 py-2 max-h-[calc(100vh-4rem)] overflow-y-auto" onClick={() => setMenuOpen(false)}>
+                <nav className="md:hidden border-t border-slate-200 px-4 py-2 max-h-[calc(100dvh-4rem)] overflow-y-auto" onClick={() => setMenuOpen(false)}>
                     {[{ label: "Todo el catálogo", to: "/catalog" }, ...secciones].map(s => (
                         <Link key={s.to} to={s.to} className="block py-3 text-base border-b border-slate-200">{s.label}</Link>
                     ))}
@@ -563,7 +563,7 @@ export const StoreLayout = () => {
     }, []);
 
     return (
-        <div className="store min-h-screen flex flex-col bg-white">
+        <div className="store min-h-dvh flex flex-col bg-white">
             <Navbar />
             <CartDrawer />
             {/* La portada va debajo del encabezado; el resto deja sitio a la fila de categorías */}

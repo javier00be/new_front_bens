@@ -52,7 +52,7 @@ export const LoginForm = () => {
     };
 
     return (
-        <div className="store min-h-screen flex">
+        <div className="store min-h-dvh flex">
             {/* ── Panel izquierdo: formulario ── */}
             <div className="flex flex-col justify-center items-center w-full lg:w-1/2 bg-white px-8 py-12">
                 <div className="w-full max-w-md space-y-8">

@@ -231,7 +231,7 @@ export function ProductPage() {
 
     if (notFound || !product)
         return (
-            <div className="min-h-screen flex flex-col items-center justify-center pt-20 text-center px-6">
+            <div className="min-h-dvh flex flex-col items-center justify-center pt-20 text-center px-6">
                 <span className="text-6xl mb-4">😕</span>
                 <h2 className="text-2xl font-bold text-slate-900 mb-2">Producto no encontrado</h2>
                 <p className="text-slate-500 mb-6">Es posible que haya sido removido o el enlace es incorrecto.</p>
@@ -294,7 +294,7 @@ export function ProductPage() {
     };
 
     return (
-        <div className="min-h-screen bg-white pt-20">
+        <div className="min-h-dvh bg-white pt-20">
             <div className="max-w-6xl mx-auto px-6 py-10">
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-2 text-xs text-slate-400 mb-8">

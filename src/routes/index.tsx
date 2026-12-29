@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
+import { createBrowserRouter, RouterProvider, Navigate, Outlet, ScrollRestoration } from "react-router-dom";
 import { PageLoader } from "@/components/shared/PageLoader";
 import { SkeletonAcceso } from "@/components/store/Skeletons";
 import { StoreLayout } from "../layouts/StoreLayout";
@@ -32,7 +32,15 @@ const CheckoutPage = lazy(() => import("@/pages/ecommerce/CheckoutPage").then((m
 const FavoritesPage = lazy(() => import("@/pages/ecommerce/FavoritesPage").then((m) => ({ default: m.FavoritesPage })));
 const ProfilePage = lazy(() => import("@/pages/ecommerce/ProfilePage").then((m) => ({ default: m.ProfilePage })));
 
-const router = createBrowserRouter([
+// Cada página nueva empieza arriba; al volver atrás, recupera donde estabas.
+const Raiz = () => (
+    <>
+        <ScrollRestoration />
+        <Outlet />
+    </>
+);
+
+const router = createBrowserRouter([{ element: <Raiz />, children: [
     // ─── Rutas Públicas — Ecommerce ───────────────────────────────────────────
     {
         path: "/",
@@ -97,7 +105,7 @@ const router = createBrowserRouter([
     },
 
     { path: "*", element: <Navigate to="/" replace /> },
-]);
+]}]);
 
 export const AppRouter = () => (
     <Suspense fallback={<PageLoader />}>

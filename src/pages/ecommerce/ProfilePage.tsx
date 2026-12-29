@@ -259,7 +259,7 @@ export function ProfilePage() {
     if (loadingProfile) return <SkeletonPerfil />;
 
     return (
-        <div className="min-h-screen bg-slate-50/60 pt-24 pb-20">
+        <div className="min-h-dvh bg-slate-50/60 pt-24 pb-20">
             <div className="max-w-6xl mx-auto px-4 sm:px-6">
                 {/* ── Breadcrumb & Top Action ── */}
                 <div className="flex items-center justify-between gap-4 mb-6">
