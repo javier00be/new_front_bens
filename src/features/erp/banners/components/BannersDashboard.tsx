@@ -1,10 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
+import { createPortal } from "react-dom";
 import {
     Card,
     CardContent,
-    CardHeader,
-    CardTitle,
-    CardDescription,
 } from "@/components/ui/card";
 import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
@@ -521,16 +519,14 @@ export const BannersDashboard = () => {
       {activeTab === "contenido" && <ContenidoInicioPanel />}
 
       {activeTab === "sections" && (
-        <Card className="rounded-2xl border-slate-200">
-          <CardHeader>
-            <CardTitle className="text-lg font-bold text-slate-900">
-              Visibilidad de Secciones en la Pantalla Principal
-            </CardTitle>
-            <CardDescription className="text-xs text-slate-500">
-              Activa o desactiva qué bloques aparecen para tus clientes cuando ingresan a tu tienda online.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 divide-y divide-slate-100">
+        <section className="max-w-3xl">
+          <div className="mb-2">
+            <h2 className="text-base font-semibold">Secciones del inicio</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Activa o desactiva qué bloques ven tus clientes al entrar a la tienda.
+            </p>
+          </div>
+          <div className="space-y-4 divide-y">
             {/* 1. Carrusel Hero */}
             <div className="flex items-center justify-between pt-3 first:pt-0">
               <div className="flex items-start gap-3">
@@ -747,16 +743,16 @@ export const BannersDashboard = () => {
                 {savingSections ? "Guardando..." : "Guardar Configuración de Secciones"}
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
 
       {/* ═══════════════════════════════════════════════════════════════════════ */}
       {/* ── MODAL: CREAR / EDITAR BANNER ──                                      */}
       {/* ═══════════════════════════════════════════════════════════════════════ */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 my-8">
+      {isModalOpen && createPortal(
+        <div className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl border my-8">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-6">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
@@ -898,7 +894,7 @@ export const BannersDashboard = () => {
               </div>
 
               {/* Switch Activo */}
-              <div className="flex items-center justify-between p-3.5 bg-slate-50 rounded-xl border border-slate-100">
+              <div className="flex items-center justify-between border-t pt-4">
                 <div>
                   <h4 className="text-xs font-bold text-slate-800">
                     Publicar de inmediato
@@ -934,7 +930,8 @@ export const BannersDashboard = () => {
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

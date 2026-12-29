@@ -72,9 +72,9 @@ const AddUserForm = ({ onSubmit, onCancel }: AddUserFormProps) => {
     return (
         <form onSubmit={handleSubmit} className="space-y-4 pt-1">
             {/* Info banner */}
-            <div className="flex items-start gap-3 rounded-xl bg-blue-50 border border-blue-100 px-4 py-3">
-                <UserCog className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
-                <p className="text-xs text-blue-700 leading-relaxed">
+            <div className="flex items-start gap-2.5 text-muted-foreground">
+                <UserCog className="w-4 h-4 mt-0.5 shrink-0" />
+                <p className="text-xs leading-relaxed">
                     El usuario será creado con el rol <strong>Vendedor</strong>. Puedes cambiarlo después desde la tabla.
                 </p>
             </div>

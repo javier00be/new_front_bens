@@ -211,7 +211,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
 
                 <div className="space-y-2">
                     {lines.map((line, idx) => (
-                        <div key={line.key} className="flex items-start gap-2 p-3 rounded-lg bg-slate-50 border border-slate-100">
+                        <div key={line.key} className="flex items-start gap-2 border-b pb-3 last:border-b-0">
                             <span className="text-xs text-slate-400 font-medium mt-2.5 w-4 shrink-0">{idx + 1}</span>
 
                             {/* Selección principal */}

@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { Search, Upload, X } from "lucide-react";
 import { sileo } from "sileo";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -98,12 +97,12 @@ export const ContenidoInicioPanel = () => {
 
     return (
         <div className="space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Completa tu look</CardTitle>
-                    <CardDescription>Una foto del conjunto y de 2 a 4 prendas que lo forman. El cliente puede agregarlas juntas al carrito.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+            <section className="border-t pt-6 first:border-t-0 first:pt-0">
+                <div className="mb-4">
+                    <h3 className="text-base font-semibold">Completa tu look</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Una foto del conjunto y de 2 a 4 prendas que lo forman. El cliente puede agregarlas juntas al carrito.</p>
+                </div>
+                <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
                     <Foto id="look-foto" valor={look.imagenUrl} onChange={(imagenUrl) => setLook((l) => ({ ...l, imagenUrl }))} />
                     <div className="space-y-4">
                         <Campo id="look-titulo" label="Título *"><Input id="look-titulo" maxLength={80} value={look.titulo} onChange={(e) => setLook({ ...look, titulo: e.target.value })} /></Campo>
@@ -144,15 +143,15 @@ export const ContenidoInicioPanel = () => {
                             )}
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </div>
+            </section>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle>Hecho en nuestro taller</CardTitle>
-                    <CardDescription>Muestra cómo confeccionas. También aparece el total de prendas de tus órdenes de producción completadas.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
+            <section className="border-t pt-6 first:border-t-0 first:pt-0">
+                <div className="mb-4">
+                    <h3 className="text-base font-semibold">Hecho en nuestro taller</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">Muestra cómo confeccionas. También aparece el total de prendas de tus órdenes de producción completadas.</p>
+                </div>
+                <div className="grid gap-6 md:grid-cols-[14rem_minmax(0,1fr)]">
                     <Foto id="taller-foto" valor={taller.imagenUrl} onChange={(imagenUrl) => setTaller((t) => ({ ...t, imagenUrl }))} />
                     <div className="space-y-4">
                         <Campo id="taller-titulo" label="Título *"><Input id="taller-titulo" maxLength={80} value={taller.titulo} onChange={(e) => setTaller({ ...taller, titulo: e.target.value })} /></Campo>
@@ -169,8 +168,8 @@ export const ContenidoInicioPanel = () => {
                             {!tallerListo && <p className="text-sm text-slate-600">{!taller.imagenUrl ? "Sube una foto para poder guardar." : "Escribe un título para poder guardar."}</p>}
                         </div>
                     </div>
-                </CardContent>
-            </Card>
+                </div>
+            </section>
         </div>
     );
 };
