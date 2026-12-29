@@ -28,7 +28,7 @@ export const SkeletonLineas = ({ cantidad = 6 }: { cantidad?: number }) => (
 );
 
 export const SkeletonInicio = () => (
-    <Cargando className="min-h-screen">
+    <Cargando className="min-h-dvh">
         <div className="h-[clamp(480px,78vh,720px)] bg-slate-800">
             <div className="mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pt-16 sm:px-6 md:pt-24">
                 <Bloque className="mb-4 h-4 w-40 bg-slate-600!" />
@@ -48,7 +48,7 @@ export const SkeletonInicio = () => (
 );
 
 export const SkeletonCatalogo = () => (
-    <Cargando className="min-h-screen pb-20 pt-16">
+    <Cargando className="min-h-dvh pb-20 pt-16">
         <Bloque className="h-[clamp(200px,30vw,340px)]" />
         <div className="mx-auto grid max-w-7xl gap-x-14 px-4 pt-10 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
             <div className="hidden lg:block"><SkeletonLineas cantidad={10} /></div>
@@ -63,7 +63,7 @@ export const SkeletonCatalogo = () => (
 );
 
 export const SkeletonProducto = () => (
-    <Cargando className="min-h-screen pt-20">
+    <Cargando className="min-h-dvh pt-20">
         <div className="mx-auto max-w-6xl px-6 py-10">
             <Bloque className="mb-8 h-4 w-56" />
             <div className="grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-16">
@@ -85,7 +85,7 @@ export const SkeletonProducto = () => (
 );
 
 export const SkeletonFavoritos = () => (
-    <Cargando className="min-h-screen pt-24 pb-16">
+    <Cargando className="min-h-dvh pt-24 pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Bloque className="h-10 w-48" />
             <Bloque className="mt-3 h-4 w-60" />
@@ -97,7 +97,7 @@ export const SkeletonFavoritos = () => (
 );
 
 export const SkeletonPago = () => (
-    <Cargando className="min-h-screen bg-slate-50 pt-20">
+    <Cargando className="min-h-dvh bg-slate-50 pt-20">
         <div className="mx-auto max-w-5xl px-6 py-10">
             <Bloque className="mb-8 h-4 w-48" />
             <Bloque className="mb-8 h-8 w-56" />
@@ -112,7 +112,7 @@ export const SkeletonPago = () => (
 );
 
 export const SkeletonPerfil = () => (
-    <Cargando className="min-h-screen bg-slate-50 pt-24 pb-20">
+    <Cargando className="min-h-dvh bg-slate-50 pt-24 pb-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <Bloque className="mb-6 h-6 w-36" />
             <div className="mb-8 flex items-center gap-5 border border-slate-200 bg-white p-6 sm:p-8">
@@ -133,8 +133,8 @@ export const SkeletonFilas = () => (
 );
 
 export const SkeletonAcceso = () => (
-    <Cargando className="store min-h-screen bg-white">
-        <div className="flex min-h-screen">
+    <Cargando className="store min-h-dvh bg-white">
+        <div className="flex min-h-dvh">
             <div className="flex w-full flex-col items-center justify-center px-8 lg:w-1/2">
                 <div className="w-full max-w-md">
                     <Bloque className="mx-auto mb-10 h-12 w-32" />

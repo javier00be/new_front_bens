@@ -148,7 +148,7 @@ export const CommandPalette = ({ open, onOpenChange }: { open: boolean; onOpenCh
                         <kbd className="hidden shrink-0 whitespace-nowrap rounded border bg-muted px-1.5 py-0.5 font-mono text-[10.5px] text-muted-foreground sm:inline-block">Esc</kbd>
                     </div>
 
-                    <div ref={listRef} role="listbox" className="max-h-[min(60vh,420px)] overflow-y-auto p-1.5">
+                    <div ref={listRef} role="listbox" className="max-h-[min(60dvh,420px)] overflow-y-auto p-1.5">
                         {results.map((r, i) => {
                             const header = r.group !== lastGroup ? r.group : null;
                             lastGroup = r.group;

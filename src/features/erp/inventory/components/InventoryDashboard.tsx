@@ -117,7 +117,7 @@ const VariantsModal = ({
             icon={<Tag className="w-4 h-4" />}
             size="lg"
             scrollable
-            maxBodyHeight="55vh"
+            maxBodyHeight="55dvh"
             footer={
                 <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-3">

@@ -99,7 +99,7 @@ export function HomePage() {
   if (cargando) return <SkeletonInicio />;
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-dvh bg-white">
       {/* 1. PORTADA */}
       {sections.hero ? (
         <section className="relative h-[clamp(480px,78vh,720px)] w-full overflow-hidden bg-slate-800 text-white"

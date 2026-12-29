@@ -250,7 +250,7 @@ export function CatalogPage() {
     );
 
     return (
-        <div className="min-h-screen bg-white pb-20 pt-16">
+        <div className="min-h-dvh bg-white pb-20 pt-16">
             {/* ── Portada ── */}
             <div className="relative flex h-[clamp(200px,30vw,340px)] items-center justify-center overflow-hidden bg-slate-800 text-center text-white">
                 {!esperandoCategoria && <img src={fotoCategoria(activeCategory?.nombre, 1600)} alt="" className="absolute inset-0 h-full w-full object-cover" />}
@@ -260,7 +260,7 @@ export function CatalogPage() {
 
             <div className="mx-auto grid max-w-7xl gap-x-14 px-4 pt-10 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)]">
                 <aside className="hidden lg:block">
-                    <div className="sticky top-32 max-h-[calc(100vh-9rem)] overflow-y-auto pr-1 [scrollbar-width:thin]">
+                    <div className="sticky top-32 max-h-[calc(100dvh-9rem)] overflow-y-auto pr-1 [scrollbar-width:thin]">
                         <h2 className="m-0 pb-2 text-base font-normal text-slate-600">Filtrar</h2>
                         {filtros}
                     </div>

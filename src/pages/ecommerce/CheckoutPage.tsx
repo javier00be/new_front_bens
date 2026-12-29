@@ -111,7 +111,7 @@ export function CheckoutPage() {
 
     // ── Success screen ────────────────────────────────────────────────────────
     if (totalPedido !== null) return (
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center pt-20 px-6">
+        <div className="min-h-dvh bg-slate-50 flex items-center justify-center pt-20 px-6">
             <div className="bg-white rounded-3xl shadow-lg p-10 max-w-md w-full text-center space-y-5">
                 <div className="w-16 h-16 bg-emerald-100 flex items-center justify-center mx-auto">
                     <Check className="w-8 h-8 text-emerald-600" />
@@ -136,7 +136,7 @@ export function CheckoutPage() {
     if (loading) return <SkeletonPago />;
 
     return (
-        <div className="min-h-screen bg-slate-50 pt-20">
+        <div className="min-h-dvh bg-slate-50 pt-20">
             <div className="max-w-5xl mx-auto px-6 py-10">
 
                 {/* Header */}
