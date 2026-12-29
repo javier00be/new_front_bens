@@ -134,7 +134,7 @@ export const HomeBlocksPanel = () => {
     return (
         <div className="space-y-6">
             {/* Vista previa: así se ve en la tienda */}
-            <Card className="rounded-2xl border-slate-200 overflow-hidden">
+            <Card className="rounded-lg border-slate-200 overflow-hidden">
                 <CardHeader className="pb-3">
                     <CardTitle className="text-base font-bold text-slate-900">Vista previa</CardTitle>
                     <CardDescription className="text-xs text-slate-500">Así se ven hoy los bloques activos en el inicio de la tienda.</CardDescription>
@@ -169,7 +169,7 @@ export const HomeBlocksPanel = () => {
                 const draft = newDrafts[sec.tipo];
                 const esBeneficio = sec.tipo === "BENEFICIO";
                 return (
-                    <Card key={sec.tipo} className="rounded-2xl border-slate-200">
+                    <Card key={sec.tipo} className="rounded-lg border-slate-200">
                         <CardHeader className="pb-3">
                             <CardTitle className="text-base font-bold text-slate-900">{sec.titulo}</CardTitle>
                             <CardDescription className="text-xs text-slate-500">{sec.ayuda}</CardDescription>
@@ -184,7 +184,7 @@ export const HomeBlocksPanel = () => {
                                     const Icon = iconFor(b.icono);
                                     const editing = editingId === b.id;
                                     return (
-                                        <div key={b.id} className={`flex flex-wrap items-center gap-3 rounded-xl border p-3 ${b.activo ? "border-slate-200 bg-white" : "border-dashed border-slate-200 bg-slate-50 opacity-70"}`}>
+                                        <div key={b.id} className={`flex flex-wrap items-center gap-3 rounded-lg border p-3 ${b.activo ? "border-slate-200 bg-white" : "border-dashed border-slate-200 bg-slate-50 opacity-70"}`}>
                                             {esBeneficio && !editing && <Icon size={18} className="shrink-0 text-slate-700" />}
                                             {editing ? (
                                                 <div className="flex flex-1 flex-wrap items-center gap-2">

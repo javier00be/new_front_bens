@@ -198,7 +198,7 @@ export const UsersDashboard = () => {
     const [editingUser,   setEditingUser]   = useState<User | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<User | null>(null);
     const [isDeleting,    setIsDeleting]    = useState(false);
-    const [search,        setSearch]        = useState("");
+    const [search,        setSearch]        = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
 
     const filtered = users.filter(u =>
         u.correo.toLowerCase().includes(search.toLowerCase()) ||

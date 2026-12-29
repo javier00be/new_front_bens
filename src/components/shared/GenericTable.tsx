@@ -1,4 +1,5 @@
 import React from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
     Table,
     TableBody,
@@ -48,14 +49,13 @@ export const GenericTable = <T extends Record<string, unknown>>({
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow>
-                            <TableCell colSpan={columns.length} className="h-24 text-center text-slate-400">
-                                <div className="flex items-center justify-center gap-2">
-                                    <div className="w-4 h-4 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
-                                    Cargando...
-                                </div>
-                            </TableCell>
-                        </TableRow>
+                        Array.from({ length: 5 }).map((_, r) => (
+                            <TableRow key={`sk-${r}`}>
+                                {columns.map((_, c) => (
+                                    <TableCell key={c}><Skeleton className={c === 0 ? "h-3.5 w-32" : "h-3.5 w-20"} /></TableCell>
+                                ))}
+                            </TableRow>
+                        ))
                     ) : !Array.isArray(data) || data.length === 0 ? (
                         <TableRow>
                             <TableCell colSpan={columns.length} className="h-24 text-center text-slate-400">

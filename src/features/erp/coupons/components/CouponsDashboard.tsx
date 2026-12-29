@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { TableSkeleton } from "@/components/ui/skeleton";
 import { Plus } from "lucide-react";
 import { sileo } from "sileo";
 import { PageHeader } from "@/components/shared/PageHeader";
@@ -115,7 +116,7 @@ export const CouponsDashboard = () => {
             <Card>
                 <CardContent className="overflow-x-auto">
                     {loading ? (
-                        <p className="py-8 text-center text-sm text-slate-500">Cargando...</p>
+                        <TableSkeleton rows={4} cols={6} />
                     ) : coupons.length === 0 ? (
                         <p className="py-8 text-center text-sm text-slate-500">Todavía no hay cupones. Crea el primero arriba.</p>
                     ) : (

@@ -137,7 +137,7 @@ export const CustomersDashboard = () => {
     const [editingItem,    setEditingItem]     = useState<Customer | null>(null);
     const [confirmDelete,  setConfirmDelete]   = useState<Customer | null>(null);
     const [isDeleting,     setIsDeleting]      = useState(false);
-    const [search,         setSearch]          = useState("");
+    const [search,         setSearch]          = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
 
     const filtered = customers.filter(c =>
         `${c.nombre} ${c.apellido}`.toLowerCase().includes(search.toLowerCase()) ||

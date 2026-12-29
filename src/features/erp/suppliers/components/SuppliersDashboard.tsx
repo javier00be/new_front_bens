@@ -109,7 +109,7 @@ export const SuppliersDashboard = () => {
     const [editingItem,    setEditingItem]     = useState<Supplier | null>(null);
     const [confirmDelete,  setConfirmDelete]   = useState<Supplier | null>(null);
     const [isDeleting,     setIsDeleting]      = useState(false);
-    const [search,         setSearch]          = useState("");
+    const [search,         setSearch]          = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
 
     const filtered = suppliers.filter(s =>
         s.nombre.toLowerCase().includes(search.toLowerCase()) ||

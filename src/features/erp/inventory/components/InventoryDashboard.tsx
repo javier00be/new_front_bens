@@ -303,7 +303,7 @@ export const InventoryDashboard = () => {
     const [isLoadingVariants, setIsLoadingVariants] = useState(false);
 
     // Paginación y búsqueda (sobre productos)
-    const [search, setSearch]           = useState("");
+    const [search, setSearch]           = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
     const [currentPage, setCurrentPage] = useState(1);
 
     // Edición inline de stock por color y precio por talla (dentro del modal)

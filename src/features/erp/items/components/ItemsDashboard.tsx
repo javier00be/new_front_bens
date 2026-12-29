@@ -97,7 +97,7 @@ export const ItemsDashboard = () => {
     const [editingItem, setEditingItem]     = useState<Item | null>(null);
     const [confirmDelete, setConfirmDelete] = useState<Item | null>(null);
     const [isDeleting, setIsDeleting]       = useState(false);
-    const [search, setSearch]               = useState("");
+    const [search, setSearch]               = useState(() => new URLSearchParams(window.location.search).get("buscar") ?? "");
 
     const filtered = items.filter(i =>
         i.nombre.toLowerCase().includes(search.toLowerCase()) ||

@@ -86,8 +86,8 @@ export const Sidebar = () => {
                         isCollapsed ? "lg:justify-center lg:px-0 lg:py-2.5 px-3 py-2" : "px-3 py-2"
                     } ${
                         isActive
-                            ? "bg-indigo-50 text-indigo-700 font-medium before:absolute before:inset-y-0 before:left-0 before:w-[3px] before:rounded-l-md before:bg-indigo-600"
-                            : "text-slate-600 hover:bg-slate-50 hover:text-indigo-700"
+                            ? "bg-white/15 text-white font-medium"
+                            : "text-white/65 hover:bg-white/10 hover:text-white"
                     }`}
                 >
                     <Icon className={`w-5 h-5 shrink-0 ${isCollapsed ? "lg:mr-0 mr-3" : "mr-3"}`} />
@@ -108,7 +108,7 @@ export const Sidebar = () => {
             {/* Overlay oscuro detrás del drawer en móvil */}
             {isMobileOpen && (
                 <div
-                    className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+                    className="fixed inset-0 bg-black/50 backdrop-blur-[2px] z-40 lg:hidden"
                     onClick={closeMobileSidebar}
                 />
             )}
@@ -116,19 +116,19 @@ export const Sidebar = () => {
             <aside
                 className={`fixed inset-y-0 left-0 z-50 w-64 ${
                     isCollapsed ? "lg:w-20" : "lg:w-64"
-                } bg-white text-black flex flex-col transition-[width,transform] duration-200 border-r border-slate-200 shrink-0 lg:static lg:z-auto ${
+                } bg-neutral-950 text-white flex flex-col transition-[width,transform] duration-200 shrink-0 lg:static lg:z-auto ${
                     isMobileOpen ? "translate-x-0" : "-translate-x-full"
                 } lg:translate-x-0`}
             >
                 {/* Marca y botón de plegar */}
                 <div className={`h-16 shrink-0 flex items-center justify-between px-4 ${isCollapsed ? "lg:justify-center" : ""}`}>
-                    <span className={`text-lg font-bold tracking-tight text-slate-900 ${isCollapsed ? "lg:hidden" : ""}`}>Bens ERP</span>
+                    <span className={`text-lg font-semibold tracking-tight text-white ${isCollapsed ? "lg:hidden" : ""}`}>Bens ERP</span>
                     <button
                         type="button"
                         onClick={toggleSidebar}
                         aria-label={isCollapsed ? "Expandir menú" : "Plegar menú"}
                         aria-expanded={!isCollapsed}
-                        className="hidden lg:flex w-9 h-9 rounded-md items-center justify-center text-slate-700 hover:bg-slate-50"
+                        className="hidden lg:flex w-9 h-9 rounded-md items-center justify-center text-white/55 hover:bg-white/10 hover:text-white"
                     >
                         <Menu className="w-5 h-5" />
                     </button>
@@ -136,7 +136,7 @@ export const Sidebar = () => {
                         type="button"
                         onClick={closeMobileSidebar}
                         aria-label="Cerrar menú"
-                        className="lg:hidden w-9 h-9 rounded-md flex items-center justify-center text-slate-600 hover:bg-slate-50"
+                        className="lg:hidden w-9 h-9 rounded-md flex items-center justify-center text-white/55 hover:bg-white/10 hover:text-white"
                     >
                         <X className="w-5 h-5" />
                     </button>
@@ -156,13 +156,13 @@ export const Sidebar = () => {
                         .map(([group, items]) => (
                             <div key={group} className="mt-1">
                                 <p
-                                    className={`px-4 pt-3 pb-1 text-xs font-medium text-slate-500 ${
+                                    className={`px-4 pt-3 pb-1 text-xs font-medium text-white/45 ${
                                         isCollapsed ? "lg:hidden" : ""
                                     }`}
                                 >
                                     {group}
                                 </p>
-                                {isCollapsed && <div className="hidden lg:block mx-3 border-t border-slate-100 my-2" />}
+                                {isCollapsed && <div className="hidden lg:block mx-3 border-t border-white/10 my-2" />}
                                 <ul className={`${isCollapsed ? "lg:px-2 px-4" : "px-4"} space-y-0.5`}>
                                     {items.map(renderItem)}
                                 </ul>
@@ -170,13 +170,13 @@ export const Sidebar = () => {
                         ))}
                 </nav>
 
-                <div className={`shrink-0 border-t py-3 ${isCollapsed ? "lg:px-2 px-4" : "px-4"}`}>
+                <div className={`shrink-0 border-t border-white/10 py-3 ${isCollapsed ? "lg:px-2 px-4" : "px-4"}`}>
                     <button
                         type="button"
                         onClick={handleLogout}
                         title={isCollapsed ? "Cerrar sesión" : undefined}
                         aria-label="Cerrar sesión"
-                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-[#c2410c] hover:bg-orange-50 transition-colors ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}
+                        className={`w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-white/65 hover:bg-white/10 hover:text-white transition-colors ${isCollapsed ? "lg:justify-center lg:px-0" : ""}`}
                     >
                         <LogOut className="w-5 h-5 shrink-0" />
                         <span className={isCollapsed ? "lg:hidden" : ""}>Cerrar sesión</span>
