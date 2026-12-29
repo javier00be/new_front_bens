@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { TableSkeleton } from "@/components/ui/skeleton";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -182,37 +182,34 @@ export const CustomersDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="erp-page-header">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Clientes</h1>
-                        <p className="mt-1 text-[13px] text-muted-foreground">Directorio de clientes registrados en el sistema.</p>
-                    </div>
+            <PageHeader
+                title="Clientes"
+                description="Directorio de clientes registrados en el sistema."
+                action={
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        size="sm" className="gap-1.5"
                     >
                         <UserPlus className="w-4 h-4 mr-2" /> Nuevo Cliente
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { label: "Total clientes",  value: customers.length, color: "violet", bg: "bg-muted",  icon: <Users className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Con teléfono",    value: withPhone,         color: "purple", bg: "bg-muted",  icon: <Phone className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Sin teléfono",    value: customers.length - withPhone, color: "slate", bg: "bg-muted", icon: <User className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Total clientes",  value: customers.length,bg: "bg-violet-50",  icon: <Users className="w-4 h-4 text-violet-600" /> },
+                    { label: "Con teléfono",    value: withPhone,        bg: "bg-purple-50",  icon: <Phone className="w-4 h-4 text-purple-600" /> },
+                    { label: "Sin teléfono",    value: customers.length - withPhone,bg: "bg-slate-100", icon: <User className="w-4 h-4 text-slate-500" /> },
                 ].map(({ label, value, bg, icon }) => (
-                    <Card key={label} className="overflow-hidden">
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -221,14 +218,14 @@ export const CustomersDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="overflow-hidden">
-                <CardHeader className="px-3.5 py-3 border-b">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between gap-4">
                         <div className="relative flex-1 max-w-sm">
-                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <Input
                                 placeholder="Buscar por nombre, documento o correo..."
-                                className="pl-8 h-8 text-[13px]"
+                                className="pl-9 h-9 text-sm bg-slate-50 border-slate-200 rounded-xl"
                                 value={search}
                                 onChange={e => setSearch(e.target.value)}
                             />
@@ -243,17 +240,20 @@ export const CustomersDashboard = () => {
                 </CardHeader>
                 <CardContent className="p-0">
                     {isLoading ? (
-                        <TableSkeleton />
+                        <div className="flex items-center justify-center py-16 gap-3 text-slate-400">
+                            <div className="w-5 h-5 border-2 border-violet-400 border-t-transparent rounded-full animate-spin" />
+                            <span className="text-sm">Cargando clientes...</span>
+                        </div>
                     ) : filtered.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-4">
-                                <Users className="w-8 h-8 text-muted-foreground/60" />
+                            <div className="w-16 h-16 rounded-2xl bg-violet-50 flex items-center justify-center mb-4">
+                                <Users className="w-8 h-8 text-violet-200" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-4">
                                 {search ? `Sin resultados para "${search}"` : "Sin clientes registrados"}
                             </p>
                             {!search && (
-                                <Button size="sm" onClick={() => setIsCreateOpen(true)}>
+                                <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
                                     <Plus className="w-3.5 h-3.5 mr-1.5" /> Agregar cliente
                                 </Button>
                             )}
@@ -303,7 +303,7 @@ export const CustomersDashboard = () => {
                                                 <div className="flex items-center gap-1">
                                                     <button
                                                         onClick={() => setEditingItem(c)}
-                                                        className="w-8 h-8 rounded-lg bg-neutral-100 hover:bg-neutral-200 text-neutral-900 flex items-center justify-center transition-colors"
+                                                        className="w-8 h-8 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-600 flex items-center justify-center transition-colors"
                                                         title="Editar"
                                                     >
                                                         <Pencil className="w-3.5 h-3.5" />

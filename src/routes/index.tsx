@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { createBrowserRouter, RouterProvider, Navigate } from "react-router-dom";
 import { PageLoader } from "@/components/shared/PageLoader";
+import { SkeletonAcceso } from "@/components/store/Skeletons";
 import { StoreLayout } from "../layouts/StoreLayout";
 import { ProtectedRoute } from "@/components/shared/ProtectedRoute";
 
@@ -49,8 +50,8 @@ const router = createBrowserRouter([
     },
 
     // ─── Auth ─────────────────────────────────────────────────────────────────
-    { path: "/login",    element: <LoginForm /> },
-    { path: "/register", element: <RegisterForm /> },
+    { path: "/login",    element: <Suspense fallback={<SkeletonAcceso />}><LoginForm /></Suspense> },
+    { path: "/register", element: <Suspense fallback={<SkeletonAcceso />}><RegisterForm /></Suspense> },
 
     // ─── Rutas Privadas — ERP ─────────────────────────────────────────────────
     {

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Mail, Phone, CreditCard, Building2, AlignLeft } from "lucide-react";
 import type { CreateSupplierDto } from "../types/suppliers.type";
 import { sileo } from "sileo";
+import { mensajeError } from "@/lib/errors";
 
 const supplierSchema = z.object({
     documento:   z.string().min(8, "Mínimo 8 caracteres"),
@@ -22,9 +23,12 @@ type SupplierFormValues = z.infer<typeof supplierSchema>;
 interface AddSupplierFormProps {
     onSubmit: (dto: CreateSupplierDto) => Promise<void>;
     onCancel: () => void;
+    /** Nombre o RUC ya escrito en un buscador */
+    textoInicial?: string;
 }
 
-export const AddSupplierForm = ({ onSubmit, onCancel }: AddSupplierFormProps) => {
+export const AddSupplierForm = ({ onSubmit, onCancel, textoInicial = "" }: AddSupplierFormProps) => {
+    const esDocumento = /^\d+$/.test(textoInicial);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const {
@@ -33,7 +37,7 @@ export const AddSupplierForm = ({ onSubmit, onCancel }: AddSupplierFormProps) =>
         formState: { errors },
     } = useForm<SupplierFormValues>({
         resolver: zodResolver(supplierSchema),
-        defaultValues: { documento: "", nombre: "", descripcion: "", correo: "", telefono: "" },
+        defaultValues: { documento: esDocumento ? textoInicial : "", nombre: esDocumento ? "" : textoInicial, descripcion: "", correo: "", telefono: "" },
     });
 
     const onFormSubmit = async (data: SupplierFormValues) => {
@@ -46,8 +50,8 @@ export const AddSupplierForm = ({ onSubmit, onCancel }: AddSupplierFormProps) =>
                 correo:      data.correo.trim(),
                 telefono:    data.telefono?.trim() || undefined,
             });
-        } catch {
-            sileo.error({ title: "Error", description: "Ocurrió un error inesperado." });
+        } catch (err) {
+            sileo.error({ title: "Error", description: mensajeError(err, "No se pudo guardar el proveedor.") });
         } finally {
             setIsSubmitting(false);
         }

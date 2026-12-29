@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { GenericModal } from "@/components/shared/GenericModal";
 import {
@@ -27,7 +28,7 @@ const SkeletonRow = () => (
 
 const SaleDetailModal = ({ sale, onClose }: { sale: Sale; onClose: () => void }) => (
     <div className="space-y-4 text-sm">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 bg-slate-50 rounded-lg p-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2 bg-slate-50 rounded-xl p-4">
             <div>
                 <span className="text-slate-500 text-xs">Pedido</span>
                 <p className="font-mono font-bold text-slate-800">#{sale.pedidoId}</p>
@@ -103,31 +104,27 @@ export const SalesDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="erp-page-header">
-                <div>
-                    <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Ventas</h1>
-                    <p className="mt-1 text-[13px] text-muted-foreground">
-                        Registro de ventas confirmadas. Se generan automáticamente al pagar un pedido.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                title="Ventas"
+                description="Registro de ventas confirmadas. Se generan automáticamente al pagar un pedido."
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { label: "Ventas de hoy",  value: `S/ ${totalHoy.toFixed(2)}`,     color: "emerald", bg: "bg-muted", icon: <TrendingUp className="w-4 h-4 text-muted-foreground" />, sub: `${ventasHoy.length} transacciones` },
-                    { label: "Total acumulado", value: `S/ ${totalGeneral.toFixed(2)}`, color: "teal",    bg: "bg-muted",    icon: <DollarSign className="w-4 h-4 text-muted-foreground" />,    sub: "Histórico general" },
-                    { label: "Transacciones",   value: sales.length,                    color: "indigo",  bg: "bg-muted",  icon: <ShoppingBag className="w-4 h-4 text-muted-foreground" />, sub: "Ventas registradas" },
+                    { label: "Ventas de hoy",  value: `S/ ${totalHoy.toFixed(2)}`,    bg: "bg-emerald-50", icon: <TrendingUp className="w-4 h-4 text-emerald-700" />, sub: `${ventasHoy.length} transacciones` },
+                    { label: "Total acumulado", value: `S/ ${totalGeneral.toFixed(2)}`,bg: "bg-teal-50",    icon: <DollarSign className="w-4 h-4 text-teal-700" />,    sub: "Histórico general" },
+                    { label: "Transacciones",   value: sales.length,                   bg: "bg-indigo-50",  icon: <ShoppingBag className="w-4 h-4 text-indigo-700" />, sub: "Ventas registradas" },
                 ].map(({ label, value, bg, icon, sub }) => (
-                    <Card key={label} className="overflow-hidden">
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                     <p className="text-xs text-slate-400 mt-0.5">{sub}</p>
                                 </div>
                             </div>
@@ -137,8 +134,8 @@ export const SalesDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="overflow-hidden">
-                <CardHeader className="px-3.5 py-3 border-b">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Historial de Ventas</CardTitle>
@@ -163,8 +160,8 @@ export const SalesDashboard = () => {
                         </table>
                     ) : sales.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-4">
-                                <ShoppingBag className="w-8 h-8 text-muted-foreground/60" />
+                            <div className="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center mb-4">
+                                <ShoppingBag className="w-8 h-8 text-emerald-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-1">Sin ventas registradas</p>
                             <p className="text-xs text-slate-400">Las ventas aparecen aquí cuando confirmas el pago de un pedido.</p>

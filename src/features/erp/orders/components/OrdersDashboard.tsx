@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
 import {
@@ -20,8 +21,8 @@ const ESTADO_CONFIG: Record<EstadoPedido, { label: string; badge: string; icon: 
     PENDIENTE:  { label: "Pendiente",  badge: "bg-amber-50 text-amber-700 border border-amber-200",    icon: Clock       },
     PROCESANDO: { label: "Procesando", badge: "bg-blue-50 text-blue-700 border border-blue-200",       icon: RefreshCw   },
     PAGADO:     { label: "Pagado",     badge: "bg-emerald-50 text-emerald-700 border border-emerald-200", icon: CheckCircle2 },
-    EN_CAMINO:  { label: "En camino",  badge: "bg-neutral-100 text-neutral-900 border border-neutral-200", icon: Truck       },
-    ENTREGADO:  { label: "Entregado",  badge: "bg-neutral-100 text-neutral-900 border border-neutral-200", icon: Package     },
+    EN_CAMINO:  { label: "En camino",  badge: "bg-violet-50 text-violet-700 border border-violet-200", icon: Truck       },
+    ENTREGADO:  { label: "Entregado",  badge: "bg-indigo-50 text-indigo-700 border border-indigo-200", icon: Package     },
     CANCELADO:  { label: "Cancelado",  badge: "bg-rose-50 text-rose-600 border border-rose-200",       icon: XCircle     },
 };
 
@@ -41,7 +42,7 @@ const SkeletonRow = () => (
 
 const OrderDetailModal = ({ order, onClose }: { order: Order; onClose: () => void }) => (
     <div className="space-y-4 text-sm">
-        <div className="grid grid-cols-2 gap-x-6 gap-y-2 bg-slate-50 rounded-lg p-4">
+        <div className="grid grid-cols-2 gap-x-6 gap-y-2 bg-slate-50 rounded-xl p-4">
             <div><span className="text-slate-500 text-xs">Cliente</span><p className="font-medium text-slate-800">{order.cliente ? `${order.cliente.nombre} ${order.cliente.apellido}` : `#${order.clienteId}`}</p></div>
             <div><span className="text-slate-500 text-xs">Origen</span><p className="font-medium text-slate-800">{order.origen}</p></div>
             <div><span className="text-slate-500 text-xs">Medio de pago</span><p className="font-medium text-slate-800">{order.medioPago?.nombre ?? "—"}</p></div>
@@ -101,7 +102,7 @@ const PayModal = ({
     const [selected, setSelected] = useState<number>(order.medioPagoId ?? mediosPago[0]?.id ?? 0);
     return (
         <div className="space-y-4 text-sm">
-            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
                 <p className="text-emerald-800 font-medium">Pedido <span className="font-mono">#{order.id}</span></p>
                 <p className="text-2xl font-bold text-emerald-700 mt-1">S/ {Number(order.total).toFixed(2)}</p>
                 <p className="text-xs text-emerald-600 mt-0.5">{order.cliente ? `${order.cliente.nombre} ${order.cliente.apellido}` : `Cliente #${order.clienteId}`}</p>
@@ -124,7 +125,7 @@ const PayModal = ({
             </p>
             <div className="flex justify-end gap-2 pt-2">
                 <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading}>Cancelar</Button>
-                <Button size="sm" onClick={() => onConfirm(selected)} disabled={isLoading || !selected}>
+                <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700" onClick={() => onConfirm(selected)} disabled={isLoading || !selected}>
                     {isLoading ? "Procesando..." : "Confirmar Pago"}
                 </Button>
             </div>
@@ -200,38 +201,35 @@ export const OrdersDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="erp-page-header">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Pedidos</h1>
-                        <p className="mt-1 text-[13px] text-muted-foreground">Crea y gestiona los pedidos de clientes desde el ERP.</p>
-                    </div>
+            <PageHeader
+                title="Pedidos"
+                description="Crea y gestiona los pedidos de clientes desde el ERP."
+                action={
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        size="sm" className="gap-1.5"
                     >
                         <ShoppingCart className="w-4 h-4 mr-2" /> Nuevo Pedido
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: "Pendientes",  value: pendientes, color: "amber",   bg: "bg-muted",   icon: <Clock className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Procesando",  value: procesando, color: "blue",    bg: "bg-muted",    icon: <RefreshCw className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Completados", value: pagados,    color: "emerald", bg: "bg-muted", icon: <CheckCircle2 className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Cancelados",  value: cancelados, color: "rose",    bg: "bg-muted",    icon: <XCircle className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Pendientes",  value: pendientes,bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
+                    { label: "Procesando",  value: procesando,bg: "bg-blue-50",    icon: <RefreshCw className="w-4 h-4 text-blue-700" /> },
+                    { label: "Completados", value: pagados,   bg: "bg-emerald-50", icon: <CheckCircle2 className="w-4 h-4 text-emerald-700" /> },
+                    { label: "Cancelados",  value: cancelados,bg: "bg-rose-50",    icon: <XCircle className="w-4 h-4 text-rose-600" /> },
                 ].map(({ label, value, bg, icon }) => (
-                    <Card key={label} className="overflow-hidden">
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -240,8 +238,8 @@ export const OrdersDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="overflow-hidden">
-                <CardHeader className="px-3.5 py-3 border-b">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Historial de Pedidos</CardTitle>
@@ -266,11 +264,11 @@ export const OrdersDashboard = () => {
                         </table>
                     ) : orders.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-4">
-                                <ShoppingCart className="w-8 h-8 text-muted-foreground/60" />
+                            <div className="w-16 h-16 rounded-2xl bg-indigo-50 flex items-center justify-center mb-4">
+                                <ShoppingCart className="w-8 h-8 text-indigo-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-4">Sin pedidos registrados</p>
-                            <Button size="sm" onClick={() => setIsCreateOpen(true)}>
+                            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
                                 <ShoppingCart className="w-3.5 h-3.5 mr-1.5" /> Crear primer pedido
                             </Button>
                         </div>
@@ -315,7 +313,7 @@ export const OrdersDashboard = () => {
                                                     </div>
                                                 </td>
                                                 <td className="px-5 py-4">
-                                                    <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${o.origen === "ERP" ? "bg-neutral-100 text-neutral-900" : "bg-neutral-100 text-neutral-900"}`}>
+                                                    <span className={`text-[10px] font-bold px-2 py-1 rounded-full ${o.origen === "ERP" ? "bg-indigo-50 text-indigo-600" : "bg-violet-50 text-violet-600"}`}>
                                                         {o.origen}
                                                     </span>
                                                 </td>
@@ -336,7 +334,7 @@ export const OrdersDashboard = () => {
                                                     <div className="flex items-center justify-end gap-1">
                                                         <button
                                                             onClick={() => setDetailOrder(o)}
-                                                            className="w-8 h-8 rounded-lg bg-slate-50 hover:bg-neutral-100 text-slate-400 hover:text-neutral-900 flex items-center justify-center transition-colors"
+                                                            className="w-8 h-8 rounded-lg bg-slate-50 hover:bg-indigo-50 text-slate-400 hover:text-indigo-600 flex items-center justify-center transition-colors"
                                                             title="Ver detalle"
                                                         >
                                                             <Eye className="w-3.5 h-3.5" />

@@ -1,3 +1,4 @@
+import { SkeletonPago } from "@/components/store/Skeletons";
 import { useState, useEffect } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { ShoppingCart, MapPin, CreditCard, FileText, ChevronRight, Check, AlertCircle, Tag, X } from "lucide-react";
@@ -112,7 +113,7 @@ export function CheckoutPage() {
     if (totalPedido !== null) return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center pt-20 px-6">
             <div className="bg-white rounded-3xl shadow-lg p-10 max-w-md w-full text-center space-y-5">
-                <div className="w-16 h-16 bg-emerald-100 rounded-full flex items-center justify-center mx-auto">
+                <div className="w-16 h-16 bg-emerald-100 flex items-center justify-center mx-auto">
                     <Check className="w-8 h-8 text-emerald-600" />
                 </div>
                 <h2 className="text-2xl font-black text-slate-900">¡Pedido recibido!</h2>
@@ -121,7 +122,7 @@ export function CheckoutPage() {
                     Hemos registrado tu pedido correctamente. Te contactaremos para confirmar la entrega.
                 </p>
                 <div className="flex flex-col gap-3 pt-2">
-                    <Link to="/catalog" className="w-full bg-slate-900 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors">
+                    <Link to="/catalog" className="w-full bg-slate-900 hover:bg-slate-700 text-white font-semibold py-3 rounded-xl text-sm transition-colors btn-tienda">
                         Seguir comprando
                     </Link>
                     <Link to="/" className="text-sm text-slate-500 hover:text-slate-700 transition-colors">
@@ -132,11 +133,7 @@ export function CheckoutPage() {
         </div>
     );
 
-    if (loading) return (
-        <div className="min-h-screen bg-slate-50 pt-20 flex items-center justify-center">
-            <div className="text-sm text-slate-500 animate-pulse">Cargando...</div>
-        </div>
-    );
+    if (loading) return <SkeletonPago />;
 
     return (
         <div className="min-h-screen bg-slate-50 pt-20">
@@ -239,7 +236,7 @@ export function CheckoutPage() {
 
                         {/* ── Right: Summary ── */}
                         <div className="lg:col-span-2 space-y-4">
-                            <div className="bg-white rounded-2xl border border-slate-100 p-6 sticky top-24">
+                            <div className="bg-white rounded-2xl border border-slate-100 p-6 sticky top-32">
                                 <div className="flex items-center gap-2 mb-5">
                                     <ShoppingCart className="w-4 h-4 text-slate-600" />
                                     <h2 className="font-bold text-slate-900">Resumen</h2>
@@ -258,8 +255,8 @@ export function CheckoutPage() {
                                             <div className="flex-1 min-w-0">
                                                 <p className="text-xs font-semibold text-slate-800 line-clamp-1">{item.nombre}</p>
                                                 <div className="flex items-center gap-1 mt-0.5">
-                                                    {item.tallaNombre && <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">{item.tallaNombre}</span>}
-                                                    {item.colorNombre && <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 rounded text-slate-500">{item.colorNombre}</span>}
+                                                    {item.tallaNombre && <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 text-slate-500">{item.tallaNombre}</span>}
+                                                    {item.colorNombre && <span className="text-[10px] bg-slate-100 px-1.5 py-0.5 text-slate-500">{item.colorNombre}</span>}
                                                 </div>
                                             </div>
                                             <div className="text-right shrink-0">

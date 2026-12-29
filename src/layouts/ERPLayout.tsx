@@ -1,10 +1,10 @@
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Sidebar } from "@/features/shared/Sidebar";
 import { Header } from "@/features/shared/Header";
 import { CommandPalette } from "@/features/shared/CommandPalette";
 import { SidebarProvider } from "@/contexts/SidebarContext";
-import { PageSkeleton } from "@/components/ui/skeleton";
+import { PageLoader } from "@/components/shared/PageLoader";
 
 export const ERPLayout = () => {
     const location = useLocation();
@@ -22,21 +22,29 @@ export const ERPLayout = () => {
         return () => window.removeEventListener("keydown", onKey);
     }, []);
 
+    // En <body> y no en este div, porque los diálogos y menús se montan fuera de él
+    useLayoutEffect(() => {
+        document.body.classList.add("erp");
+        return () => document.body.classList.remove("erp");
+    }, []);
+
     return (
         <SidebarProvider>
-            <div className="erp-app flex h-dvh overflow-hidden bg-neutral-50 text-foreground">
+            <div className="h-screen flex bg-background overflow-hidden">
+                {/* Sidebar */}
                 <Sidebar />
 
-                <div className="flex min-w-0 flex-1 flex-col">
+                {/* Main Content Area */}
+                <div className="flex-1 flex flex-col min-w-0">
+                    {/* Top Header */}
                     <Header onOpenSearch={() => setSearchOpen(true)} />
 
-                    <main className="flex-1 overflow-auto px-3 py-4 sm:px-6 sm:py-6 lg:px-8">
-                        <div className="mx-auto w-full max-w-[1400px]">
-                            <Suspense fallback={<PageSkeleton />}>
-                                {/* La clave vuelve a montar la pantalla al buscar, aunque ya estés en ella */}
-                                <Outlet key={location.key} />
-                            </Suspense>
-                        </div>
+                    {/* Page Content */}
+                    <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto">
+                        <Suspense fallback={<PageLoader />}>
+                            {/* La clave vuelve a montar la pantalla al buscar, aunque ya estés en ella */}
+                            <Outlet key={location.key} />
+                        </Suspense>
                     </main>
                 </div>
             </div>
@@ -45,3 +53,4 @@ export const ERPLayout = () => {
         </SidebarProvider>
     );
 };
+

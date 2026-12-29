@@ -33,3 +33,21 @@ export const createProductReview = async (dto: {
     const response = await api.post<ReviewItem>("/reviews", dto);
     return response.data;
 };
+
+export interface ResenasRecientes {
+    resenas: {
+        id: number;
+        calificacion: number;
+        comentario: string;
+        autor: string;
+        createdAt: string;
+        producto: { id: number; nombre: string; imagen: string | null };
+    }[];
+    promedio: number | null;
+    total: number;
+}
+
+export const getResenasRecientes = async (): Promise<ResenasRecientes> => {
+    const response = await api.get<ResenasRecientes>("/reviews/recientes");
+    return response.data;
+};

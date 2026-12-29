@@ -1,18 +1,21 @@
 import { useState, useEffect } from "react";
-import { FormSkeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import { Plus, Trash2, ShoppingBag } from "lucide-react";
 import type { CreatePurchaseDto, CreatePurchaseDetailDto, PurchaseTipo } from "../types/purchases.type";
 import type { Supplier } from "@/features/erp/suppliers/types/suppliers.type";
 import type { Item } from "@/features/erp/items/types/items.type";
 import type { Product } from "@/features/erp/products/types/Products.type";
-import { getSuppliers } from "@/features/erp/suppliers/services/suppliers.service";
+import { createSupplier, getSuppliers } from "@/features/erp/suppliers/services/suppliers.service";
 import { getItems } from "@/features/erp/items/services/items.service";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { coloresDe, tallasDe } from "@/features/erp/products/variantes";
+import { AddSupplierForm } from "@/features/erp/suppliers/components/AddSupplierForm";
+import { AddItemForm } from "@/features/erp/items/components/AddItemForm";
+import { ProductoRapidoForm } from "@/features/erp/products/components/ProductoRapidoForm";
+import { VarianteRapidaForm } from "@/features/erp/products/components/VarianteRapidaForm";
 import { sileo } from "sileo";
 
 interface Line {
@@ -72,13 +75,14 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
         setLines(prev => prev.filter(l => l.key !== key));
     };
 
-    const updateLine = (key: number, field: keyof Line, value: string) => {
+    // `nuevo`: insumo recién creado, que todavía no está en la lista de este render
+    const updateLine = (key: number, field: keyof Line, value: string, nuevo?: Item) => {
         setLines(prev => prev.map(l => {
             if (l.key !== key) return l;
             const updated = { ...l, [field]: value };
             // Auto-fill precio when articulo changes
             if (field === "articuloId" && value) {
-                const art = articulos.find(a => String(a.id) === value);
+                const art = nuevo ?? articulos.find(a => String(a.id) === value);
                 if (art && !l.precio) updated.precio = String(art.precio);
             }
             // Reset talla/color when product changes
@@ -133,7 +137,10 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
     };
 
     if (loading) return (
-        <FormSkeleton />
+        <div className="py-10 flex items-center justify-center gap-3 text-slate-400">
+            <div className="w-5 h-5 border-2 border-amber-400 border-t-transparent rounded-full animate-spin" />
+            <span className="text-sm">Cargando datos...</span>
+        </div>
     );
 
     return (
@@ -150,7 +157,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                             onClick={() => handleTipoChange(t)}
                             className={`flex-1 py-2 px-4 rounded-lg border text-sm font-semibold transition-all ${
                                 tipo === t
-                                    ? "bg-amber-600 text-white border-amber-600 shadow-sm"
+                                    ? "bg-indigo-600 text-white border-indigo-600"
                                     : "bg-white text-slate-600 border-slate-200 hover:border-amber-400"
                             }`}
                         >
@@ -162,19 +169,29 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
 
             {/* Proveedor */}
             <div>
-                <Label className="text-xs text-slate-600 mb-1.5 block">Proveedor <span className="text-rose-500">*</span></Label>
-                <Select value={proveedorId} onValueChange={setProveedorId}>
-                    <SelectTrigger className="h-9 text-sm">
-                        <SelectValue placeholder="Seleccionar proveedor" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {suppliers.map(s => (
-                            <SelectItem key={s.id} value={String(s.id)}>
-                                {s.nombre} — {s.documento}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                <Label htmlFor="compra-proveedor" className="text-xs text-slate-600 mb-1.5 block">Proveedor <span className="text-rose-500">*</span></Label>
+                <SelectorCrear
+                    id="compra-proveedor"
+                    value={proveedorId}
+                    onChange={setProveedorId}
+                    placeholder="Buscar por nombre o RUC"
+                    opciones={suppliers.map(s => ({ value: String(s.id), label: s.nombre, detalle: s.documento }))}
+                    textoCrear="Nuevo proveedor"
+                    descripcionCrear="Al guardar quedará seleccionado en la compra."
+                    formulario={({ texto, cerrar }) => (
+                        <AddSupplierForm
+                            textoInicial={texto}
+                            onCancel={cerrar}
+                            onSubmit={async dto => {
+                                const nuevo = await createSupplier(dto);
+                                setSuppliers(prev => [nuevo, ...prev]);
+                                setProveedorId(String(nuevo.id));
+                                sileo.success({ title: "Proveedor creado", description: "Ya está seleccionado en la compra." });
+                                cerrar();
+                            }}
+                        />
+                    )}
+                />
             </div>
 
             {/* Líneas de detalle */}
@@ -200,31 +217,48 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                             {/* Selección principal */}
                             <div className="flex-1 min-w-0">
                                 {tipo === "ARTICULO" ? (
-                                    <Select value={line.articuloId} onValueChange={v => updateLine(line.key, "articuloId", v)}>
-                                        <SelectTrigger className="h-9 text-sm">
-                                            <SelectValue placeholder="Seleccionar insumo..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {articulos.map(a => (
-                                                <SelectItem key={a.id} value={String(a.id)}>
-                                                    {a.nombre} {a.unidad ? `(${a.unidad})` : ""}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                    <SelectorCrear
+                                        aria-label={`Insumo de la línea ${idx + 1}`}
+                                        value={line.articuloId}
+                                        onChange={v => updateLine(line.key, "articuloId", v)}
+                                        placeholder="Seleccionar insumo"
+                                        opciones={articulos.map(a => ({ value: String(a.id), label: a.nombre, detalle: a.unidad }))}
+                                        textoCrear="Nuevo insumo"
+                                        descripcionCrear="Deja el stock en 0 si aún no tienes: esta compra lo sumará."
+                                        formulario={({ texto, cerrar }) => (
+                                            <AddItemForm
+                                                nombreInicial={texto}
+                                                onCancel={cerrar}
+                                                onSuccess={nuevo => {
+                                                    setArticulos(prev => [nuevo, ...prev]);
+                                                    updateLine(line.key, "articuloId", String(nuevo.id), nuevo);
+                                                    sileo.success({ title: "Insumo creado", description: "Ya está seleccionado en la compra." });
+                                                    cerrar();
+                                                }}
+                                            />
+                                        )}
+                                    />
                                 ) : (
-                                    <Select value={line.productoId} onValueChange={v => updateLine(line.key, "productoId", v)}>
-                                        <SelectTrigger className="h-9 text-sm">
-                                            <SelectValue placeholder="Seleccionar producto..." />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {products.map(p => (
-                                                <SelectItem key={p.id} value={String(p.id)}>
-                                                    {p.nombre}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                    <SelectorCrear
+                                        aria-label={`Producto de la línea ${idx + 1}`}
+                                        value={line.productoId}
+                                        onChange={v => updateLine(line.key, "productoId", v)}
+                                        placeholder="Seleccionar producto"
+                                        opciones={products.map(p => ({ value: String(p.id), label: p.nombre, detalle: p.sku }))}
+                                        textoCrear="Nuevo producto"
+                                        descripcionCrear="Lo básico para comprarlo. La compra sumará el stock."
+                                        formulario={({ texto, cerrar }) => (
+                                            <ProductoRapidoForm
+                                                nombreInicial={texto}
+                                                onCancel={cerrar}
+                                                onCreado={nuevo => {
+                                                    setProducts(prev => [nuevo, ...prev]);
+                                                    updateLine(line.key, "productoId", String(nuevo.id));
+                                                    cerrar();
+                                                }}
+                                            />
+                                        )}
+                                    />
                                 )}
                             </div>
 
@@ -233,38 +267,31 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                                 const prod = products.find(p => String(p.id) === line.productoId);
                                 const tallas = tallasDe(prod);
                                 const colores = coloresDe(prod, Number(line.tallaId));
-                                if (tallas.length === 0) return (
-                                    <p className="text-xs text-rose-500 w-48 self-center">
-                                        Sin tallas ni colores en Inventario. Regístralos antes de comprar.
-                                    </p>
-                                );
+                                const variante = {
+                                    textoCrear: "Agregar talla o color",
+                                    descripcionCrear: prod?.nombre,
+                                    formulario: ({ cerrar }: { cerrar: () => void }) => prod && (
+                                        <VarianteRapidaForm
+                                            producto={prod}
+                                            onCancel={cerrar}
+                                            onGuardado={p => { setProducts(prev => prev.map(x => x.id === p.id ? p : x)); cerrar(); }}
+                                        />
+                                    ),
+                                };
                                 return (
                                     <>
-                                        <Select value={line.tallaId} onValueChange={v => updateLine(line.key, "tallaId", v)}>
-                                            <SelectTrigger className="h-9 text-sm w-24">
-                                                <SelectValue placeholder="Talla" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {tallas.map(t => (
-                                                    <SelectItem key={t.id} value={String(t.id)}>{t.nombre}</SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
-                                        <Select value={line.colorId} disabled={!line.tallaId} onValueChange={v => updateLine(line.key, "colorId", v)}>
-                                            <SelectTrigger className="h-9 text-sm w-24">
-                                                <SelectValue placeholder="Color" />
-                                            </SelectTrigger>
-                                            <SelectContent>
-                                                {colores.map(c => (
-                                                    <SelectItem key={c.id} value={String(c.id)}>
-                                                        <div className="flex items-center gap-2">
-                                                            <span className="w-3 h-3 rounded-full border border-slate-200" style={{ backgroundColor: c.nombre }} />
-                                                            {c.nombre}
-                                                        </div>
-                                                    </SelectItem>
-                                                ))}
-                                            </SelectContent>
-                                        </Select>
+                                        <SelectorCrear
+                                            aria-label={`Talla de la línea ${idx + 1}`} className="w-24 shrink-0"
+                                            value={line.tallaId} onChange={v => updateLine(line.key, "tallaId", v)} placeholder="Talla"
+                                            opciones={tallas.map(t => ({ value: String(t.id), label: t.nombre }))}
+                                            {...variante}
+                                        />
+                                        <SelectorCrear
+                                            aria-label={`Color de la línea ${idx + 1}`} className="w-28 shrink-0"
+                                            value={line.colorId} onChange={v => updateLine(line.key, "colorId", v)} placeholder="Color" disabled={!line.tallaId}
+                                            opciones={colores.map(c => ({ value: String(c.id), label: c.nombre, color: c.nombre }))}
+                                            {...variante}
+                                        />
                                     </>
                                 );
                             })()}
@@ -322,7 +349,7 @@ export const AddPurchaseForm = ({ onSuccess, onCancel }: Props) => {
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
                     Cancelar
                 </Button>
-                <Button type="submit" disabled={isSubmitting}>
+                <Button type="submit" disabled={isSubmitting} className="bg-indigo-600 hover:bg-indigo-700">
                     {isSubmitting ? "Guardando..." : "Registrar Compra"}
                 </Button>
             </div>

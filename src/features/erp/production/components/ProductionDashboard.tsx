@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
@@ -97,38 +98,35 @@ export const ProductionDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="erp-page-header">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                    <div>
-                        <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Producción</h1>
-                        <p className="mt-1 text-[13px] text-muted-foreground">Gestiona la fabricación de productos textiles desde materia prima.</p>
-                    </div>
+            <PageHeader
+                title="Producción"
+                description="Gestiona la fabricación de productos textiles desde materia prima."
+                action={
                     <Button
                         onClick={() => setIsCreateOpen(true)}
-                        size="sm" className="gap-1.5"
                     >
                         <Factory className="w-4 h-4 mr-2" /> Nueva Orden
                     </Button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
                 {[
-                    { label: "Pendientes",  value: pendientes,  color: "amber",   bg: "bg-muted",   icon: <Clock className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "En proceso",  value: enProceso,   color: "blue",    bg: "bg-muted",    icon: <PlayCircle className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Completadas", value: completadas, color: "emerald", bg: "bg-muted", icon: <CheckCircle2 className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Canceladas",  value: canceladas,  color: "rose",    bg: "bg-muted",    icon: <XCircle className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Pendientes",  value: pendientes, bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
+                    { label: "En proceso",  value: enProceso,  bg: "bg-blue-50",    icon: <PlayCircle className="w-4 h-4 text-blue-700" /> },
+                    { label: "Completadas", value: completadas,bg: "bg-emerald-50", icon: <CheckCircle2 className="w-4 h-4 text-emerald-700" /> },
+                    { label: "Canceladas",  value: canceladas, bg: "bg-rose-50",    icon: <XCircle className="w-4 h-4 text-rose-600" /> },
                 ].map(({ label, value, bg, icon }) => (
-                    <Card key={label} className="overflow-hidden">
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -137,8 +135,8 @@ export const ProductionDashboard = () => {
             </div>
 
             {/* Tabla */}
-            <Card className="overflow-hidden">
-                <CardHeader className="px-3.5 py-3 border-b">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Órdenes de Producción</CardTitle>
@@ -163,11 +161,11 @@ export const ProductionDashboard = () => {
                         </table>
                     ) : ordenes.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-20">
-                            <div className="w-16 h-16 rounded-lg bg-muted flex items-center justify-center mb-4">
-                                <Factory className="w-8 h-8 text-muted-foreground/60" />
+                            <div className="w-16 h-16 rounded-2xl bg-green-50 flex items-center justify-center mb-4">
+                                <Factory className="w-8 h-8 text-green-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500 mb-4">Sin órdenes de producción</p>
-                            <Button size="sm" onClick={() => setIsCreateOpen(true)}>
+                            <Button size="sm" className="bg-indigo-600 hover:bg-indigo-700" onClick={() => setIsCreateOpen(true)}>
                                 <Factory className="w-3.5 h-3.5 mr-1.5" /> Crear primera orden
                             </Button>
                         </div>
@@ -331,7 +329,7 @@ export const ProductionDashboard = () => {
                         </Button>
                         <Button
                             size="sm"
-                           
+                            className="bg-green-600 hover:bg-green-700"
                             onClick={handleCompletar}
                             disabled={actionLoading}
                         >

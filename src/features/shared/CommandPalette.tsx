@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { Search, CornerDownLeft, Package, User, Plus, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useVisibleMenu } from "./menu";
+import { menuItems } from "./Sidebar";
+import { useAuth } from "@/contexts/AuthContext";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { getCustomers } from "@/features/erp/customers/services/customers.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
@@ -32,7 +33,9 @@ let cache: { products: Product[]; customers: Customer[] } | null = null;
 
 export const CommandPalette = ({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) => {
     const navigate = useNavigate();
-    const menu = useVisibleMenu();
+    const { user } = useAuth();
+    // La gestión de usuarios es solo para administradores (el backend también lo exige).
+    const menu = useMemo(() => menuItems.filter((m) => m.path !== "/admin/users" || user?.rol === "ADMINISTRADOR"), [user?.rol]);
     const [query, setQuery] = useState("");
     const [active, setActive] = useState(0);
     const [data, setData] = useState(cache);
@@ -61,12 +64,12 @@ export const CommandPalette = ({ open, onOpenChange }: { open: boolean; onOpenCh
     const results = useMemo<Result[]>(() => {
         const q = query.trim();
         const pages: Result[] = menu
-            .filter((m) => !q || matches(q, m.label, m.group ?? "", m.keywords))
+            .filter((m) => !q || matches(q, m.label, m.group ?? ""))
             .map((m) => ({ id: `p-${m.path}`, group: "Páginas", label: m.label, hint: m.group ?? undefined, icon: m.icon, run: go(() => navigate(m.path)) }));
 
         const actions: Result[] = [
             { id: "a-producto", group: "Acciones", label: "Nuevo producto", icon: Plus, run: go(() => navigate("/admin/products")) },
-            { id: "a-banner", group: "Acciones", label: "Editar banners y franjas del inicio", icon: Plus, run: go(() => navigate("/admin/banners")) },
+            { id: "a-banner", group: "Acciones", label: "Editar banners y contenido del inicio", icon: Plus, run: go(() => navigate("/admin/banners")) },
             { id: "a-tienda", group: "Acciones", label: "Ver la tienda", icon: Store, run: go(() => window.open("/", "_blank", "noopener")) },
         ].filter((a) => !q || matches(q, a.label));
 

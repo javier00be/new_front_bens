@@ -10,6 +10,7 @@ import { Mail, Phone, CreditCard, User } from "lucide-react";
 import type { CreateCustomerDto } from "../types/customers.type";
 import { api } from "@/api";
 import { sileo } from "sileo";
+import { mensajeError } from "@/lib/errors";
 
 interface TipoDocumento { id: number; nombre: string; abreviatura: string; }
 
@@ -27,9 +28,19 @@ type FormValues = z.infer<typeof schema>;
 interface AddCustomerFormProps {
     onSubmit: (dto: CreateCustomerDto) => Promise<void>;
     onCancel: () => void;
+    /** Nombre o número de documento ya escrito en un buscador */
+    textoInicial?: string;
 }
 
-export const AddCustomerForm = ({ onSubmit, onCancel }: AddCustomerFormProps) => {
+/** Reparte lo escrito: si es un número va al documento; si no, los dos últimos de 3 o más nombres son apellidos. */
+const repartir = (texto: string) => {
+    if (/^\d[\d\s-]*$/.test(texto)) return { documento: texto.replace(/[\s-]/g, ""), nombre: "", apellido: "" };
+    const partes = texto.split(/\s+/).filter(Boolean);
+    const corte = partes.length >= 3 ? partes.length - 2 : 1;
+    return { documento: "", nombre: partes.slice(0, corte).join(" "), apellido: partes.slice(corte).join(" ") };
+};
+
+export const AddCustomerForm = ({ onSubmit, onCancel, textoInicial = "" }: AddCustomerFormProps) => {
     const [isSubmitting,    setIsSubmitting]    = useState(false);
     const [tiposDocumento,  setTiposDocumento]  = useState<TipoDocumento[]>([]);
     const [loadingTipos,    setLoadingTipos]    = useState(true);
@@ -43,7 +54,7 @@ export const AddCustomerForm = ({ onSubmit, onCancel }: AddCustomerFormProps) =>
 
     const { register, handleSubmit, setValue, formState: { errors } } = useForm<FormValues>({
         resolver: zodResolver(schema),
-        defaultValues: { documento: "", nombre: "", apellido: "", correo: "", telefono: "" },
+        defaultValues: { ...repartir(textoInicial), correo: "", telefono: "" },
     });
 
     const onFormSubmit = async (data: FormValues) => {
@@ -57,8 +68,8 @@ export const AddCustomerForm = ({ onSubmit, onCancel }: AddCustomerFormProps) =>
                 correo:    data.correo.trim(),
                 telefono:  data.telefono?.trim() || undefined,
             });
-        } catch {
-            sileo.error({ title: "Error", description: "Ocurrió un error inesperado." });
+        } catch (err) {
+            sileo.error({ title: "Error", description: mensajeError(err, "No se pudo guardar el cliente.") });
         } finally {
             setIsSubmitting(false);
         }

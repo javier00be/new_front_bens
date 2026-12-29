@@ -52,7 +52,7 @@ export const LoginForm = () => {
     };
 
     return (
-        <div className="min-h-screen flex">
+        <div className="store min-h-screen flex">
             {/* ── Panel izquierdo: formulario ── */}
             <div className="flex flex-col justify-center items-center w-full lg:w-1/2 bg-white px-8 py-12">
                 <div className="w-full max-w-md space-y-8">
@@ -60,13 +60,12 @@ export const LoginForm = () => {
                     {/* Logo */}
                     <div className="flex flex-col items-center gap-2">
                         <img src={logoHori} alt="Logo" className="h-12 object-contain" />
-                        <p className="text-sm text-slate-400 tracking-wide">Panel de Gestión</p>
                     </div>
 
                     {/* Encabezado */}
                     <div>
                         <h1 className="text-2xl font-bold text-slate-800">Bienvenido de vuelta</h1>
-                        <p className="text-slate-500 text-sm mt-1">Ingresa tus credenciales para acceder al sistema.</p>
+                        <p className="text-slate-500 text-sm mt-1">Ingresa con tu correo y contraseña.</p>
                     </div>
 
                     {/* Error global */}
@@ -89,7 +88,7 @@ export const LoginForm = () => {
                                 id="correo"
                                 type="email"
                                 autoComplete="email"
-                                placeholder="usuario@empresa.com"
+                                placeholder="tu@correo.com"
                                 {...register("correo")}
                                 className={`w-full border rounded-lg px-3.5 py-2.5 text-sm outline-none transition-all
                                     focus:ring-2 focus:ring-neutral-400 focus:border-neutral-500
@@ -171,8 +170,7 @@ export const LoginForm = () => {
                 />
                 <div className="absolute inset-3 rounded-2xl bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                 <div className="absolute bottom-10 left-10 text-white">
-                    <p className="text-2xl font-bold leading-tight">Gestiona tu empresa<br />textil con eficiencia.</p>
-                    <p className="text-white/70 text-sm mt-2">ERP + Ecommerce integrado.</p>
+                    <p className="text-2xl font-bold leading-tight">El mejor estilo para ti.</p>
                 </div>
             </div>
         </div>

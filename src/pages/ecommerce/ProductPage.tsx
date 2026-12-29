@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { aplicarDescuento, getPrecioVariante, varianteConStock } from "@/lib/pricing";
+import { aplicarDescuento } from "@/lib/pricing";
 import { mensajeError } from "@/lib/errors";
 import {
     ShoppingCart,
@@ -14,8 +14,6 @@ import {
     Check,
     Minus,
     Plus,
-    Flame,
-    Sparkles,
     MessageSquare,
     Send,
     ArrowRight,
@@ -39,10 +37,13 @@ import {
     type ReviewStats,
 } from "@/features/ecommerce/reviews/services/reviews.service";
 import type { Product } from "@/features/erp/products/types/Products.type";
+import { ProductCard } from "@/components/store/ProductCard";
+import { SkeletonCard, SkeletonProducto } from "@/components/store/Skeletons";
 import { useCart } from "@/contexts/CartContext";
 import { useFavorites } from "@/contexts/FavoritesContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { resolveImage } from "@/lib/image";
+import { parseVideoUrl } from "@/lib/video";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -55,135 +56,6 @@ const isLight = (hex: string): boolean => {
     const g = parseInt(c.slice(2, 4), 16);
     const b = parseInt(c.slice(4, 6), 16);
     return (r * 299 + g * 587 + b * 114) / 1000 > 128;
-};
-
-export interface VideoSource {
-    type: "youtube" | "tiktok" | "vimeo" | "video_file";
-    embedUrl?: string;
-    fileUrl?: string;
-    platformName: string;
-    originalUrl: string;
-}
-
-const parseVideoUrl = (rawUrl?: string): VideoSource | null => {
-    if (!rawUrl) return null;
-    const url = rawUrl.trim();
-    if (!url) return null;
-
-    try {
-        // 1. YouTube (watch, embed, youtu.be, shorts)
-        if (url.includes("youtube.com/watch")) {
-            const v = new URL(url).searchParams.get("v");
-            if (v) {
-                return {
-                    type: "youtube",
-                    embedUrl: `https://www.youtube.com/embed/${v}?autoplay=1&mute=1&loop=1&playlist=${v}`,
-                    platformName: "YouTube",
-                    originalUrl: url,
-                };
-            }
-        }
-        if (url.includes("youtu.be/")) {
-            const id = url.split("youtu.be/")[1]?.split("?")[0]?.split("/")[0];
-            if (id) {
-                return {
-                    type: "youtube",
-                    embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}`,
-                    platformName: "YouTube",
-                    originalUrl: url,
-                };
-            }
-        }
-        if (url.includes("youtube.com/shorts/")) {
-            const id = url.split("youtube.com/shorts/")[1]?.split("?")[0]?.split("/")[0];
-            if (id) {
-                return {
-                    type: "youtube",
-                    embedUrl: `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}`,
-                    platformName: "YouTube Shorts",
-                    originalUrl: url,
-                };
-            }
-        }
-        if (url.includes("youtube.com/embed/")) {
-            return {
-                type: "youtube",
-                embedUrl: url,
-                platformName: "YouTube",
-                originalUrl: url,
-            };
-        }
-
-        // 2. TikTok (@user/video/ID, /v/ID, embed, player/v1)
-        if (url.includes("tiktok.com")) {
-            if (url.includes("/player/v1/")) {
-                return {
-                    type: "tiktok",
-                    embedUrl: url,
-                    platformName: "TikTok",
-                    originalUrl: url,
-                };
-            }
-            const match = url.match(/(?:video|v|embed\/v\d+|embed|player\/v1)\/([0-9]+)/i);
-            if (match && match[1]) {
-                const videoId = match[1];
-                return {
-                    type: "tiktok",
-                    embedUrl: `https://www.tiktok.com/player/v1/${videoId}?music_info=1&description=1`,
-                    platformName: "TikTok",
-                    originalUrl: url,
-                };
-            }
-            return {
-                type: "tiktok",
-                platformName: "TikTok",
-                originalUrl: url,
-            };
-        }
-
-        // 3. Vimeo
-        if (url.includes("vimeo.com")) {
-            const match = url.match(/vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/([^/]*)\/videos\/|video\/|)(\d+)/);
-            if (match && match[2]) {
-                return {
-                    type: "vimeo",
-                    embedUrl: `https://player.vimeo.com/video/${match[2]}?autoplay=1&muted=1&loop=1`,
-                    platformName: "Vimeo",
-                    originalUrl: url,
-                };
-            }
-        }
-
-        // 4. Archivos directos de video (.mp4, .webm, .ogg, .mov, etc.)
-        const clean = url.split("?")[0].toLowerCase();
-        if (
-            clean.endsWith(".mp4") ||
-            clean.endsWith(".webm") ||
-            clean.endsWith(".ogg") ||
-            clean.endsWith(".mov") ||
-            clean.endsWith(".m4v")
-        ) {
-            return {
-                type: "video_file",
-                fileUrl: url,
-                platformName: "Video MP4",
-                originalUrl: url,
-            };
-        }
-
-        // 5. Fallback para enlaces HTTP de medios
-        if (url.startsWith("http://") || url.startsWith("https://")) {
-            return {
-                type: "video_file",
-                fileUrl: url,
-                platformName: "Video",
-                originalUrl: url,
-            };
-        }
-    } catch {
-        return null;
-    }
-    return null;
 };
 
 // ─── StarRating ───────────────────────────────────────────────────────────────
@@ -203,135 +75,6 @@ const StarRating = ({ rating, count }: { rating: number; count?: number }) => (
         {count !== undefined && <span className="text-xs text-slate-400">({count} reseñas)</span>}
     </div>
 );
-
-// ─── Skeleton ─────────────────────────────────────────────────────────────────
-
-const Skeleton = () => (
-    <div className="min-h-screen bg-white pt-20 animate-pulse">
-        <div className="max-w-6xl mx-auto px-6 py-10 grid grid-cols-1 lg:grid-cols-2 gap-12">
-            <div className="aspect-square bg-slate-100 rounded-3xl" />
-            <div className="space-y-4 py-4">
-                <div className="h-4 w-24 bg-slate-100 rounded" />
-                <div className="h-9 w-3/4 bg-slate-100 rounded" />
-                <div className="h-6 w-32 bg-slate-100 rounded" />
-                <div className="h-20 w-full bg-slate-100 rounded" />
-                <div className="h-12 w-full bg-slate-100 rounded-xl" />
-            </div>
-        </div>
-    </div>
-);
-
-// ─── Product Card Reutilizable para Carrusel / Rejilla ────────────────────────
-
-interface ProductCardProps {
-    item: Product;
-    badgeText?: string;
-}
-
-const RecommendationCard = ({ item, badgeText }: ProductCardProps) => {
-    const { isFavorite, toggleFavorite } = useFavorites();
-    const { addItem } = useCart();
-    const navigate = useNavigate();
-    const wished = isFavorite(item.id);
-
-    const precioFinal = aplicarDescuento(Number(item.precio), item);
-    const tieneDescuento = item.tipoDescuento !== "SIN_DESCUENTO" && Number(item.valorDescuento) > 0;
-    const pctDescuento = tieneDescuento && item.tipoDescuento === "PORCENTAJE" ? Number(item.valorDescuento) : null;
-    const imagen = resolveImage(item.imagenes?.[0]);
-
-    const handleAddToCart = (e: React.MouseEvent) => {
-        e.preventDefault();
-        const variante = varianteConStock(item);
-        if (!variante) { navigate(`/product/${item.id}`); return; }
-        addItem({
-            productId: item.id,
-            nombre: item.nombre,
-            precio: getPrecioVariante(item, variante),
-            imagenUrl: imagen,
-            tallaId: variante.tallaId,
-            tallaNombre: variante.talla.nombre,
-            colorId: variante.colorId,
-            colorNombre: variante.color.nombre,
-            cantidad: 1,
-        });
-    };
-
-    return (
-        <div className="group relative bg-white rounded-2xl shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden border border-slate-100 flex flex-col hover:-translate-y-1">
-            {/* Badges */}
-            <div className="absolute top-3 left-3 z-10 flex flex-col gap-1">
-                {badgeText && (
-                    <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500 text-white shadow-xs">
-                        {badgeText}
-                    </span>
-                )}
-                {tieneDescuento && (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500 text-white shadow-xs">
-                        {pctDescuento ? `-${pctDescuento}%` : "Oferta"}
-                    </span>
-                )}
-            </div>
-
-            {/* Wishlist Button */}
-            <button
-                onClick={(e) => {
-                    e.preventDefault();
-                    toggleFavorite(item.id);
-                }}
-                className="absolute top-3 right-3 z-10 w-8 h-8 bg-white/90 backdrop-blur-xs rounded-full shadow flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
-                title={wished ? "Quitar de favoritos" : "Guardar en favoritos"}
-            >
-                <Heart size={14} className={wished ? "fill-rose-500 text-rose-500" : "text-slate-400"} />
-            </button>
-
-            {/* Imagen */}
-            <Link to={`/product/${item.id}`} className="h-56 bg-slate-50 overflow-hidden flex items-center justify-center">
-                {imagen ? (
-                    <img
-                        src={imagen}
-                        alt={item.nombre}
-                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                ) : (
-                    <span className="text-6xl select-none">👕</span>
-                )}
-            </Link>
-
-            {/* Info */}
-            <div className="p-4 flex-1 flex flex-col justify-between space-y-2">
-                <div>
-                    {item.categoria && (
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{item.categoria.nombre}</p>
-                    )}
-                    <Link
-                        to={`/product/${item.id}`}
-                        className="font-semibold text-slate-800 text-sm leading-tight line-clamp-2 group-hover:text-slate-900"
-                    >
-                        {item.nombre}
-                    </Link>
-                </div>
-
-                <div className="pt-2 border-t border-slate-50 flex items-center justify-between">
-                    <div>
-                        <span className="text-sm font-bold text-slate-900">S/ {precioFinal.toFixed(2)}</span>
-                        {tieneDescuento && (
-                            <span className="ml-1.5 text-xs text-slate-400 line-through">
-                                S/ {Number(item.precio).toFixed(2)}
-                            </span>
-                        )}
-                    </div>
-                    <button
-                        onClick={handleAddToCart}
-                        className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-900 hover:text-white text-slate-700 flex items-center justify-center transition-colors"
-                        title="Agregar al carrito"
-                    >
-                        <ShoppingCart size={14} />
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
-};
 
 // ─── ProductPage ──────────────────────────────────────────────────────────────
 
@@ -354,6 +97,7 @@ export function ProductPage() {
     // Estados de recomendaciones y más vendidos
     const [relatedProducts, setRelatedProducts] = useState<Product[]>([]);
     const [bestSellers, setBestSellers] = useState<Product[]>([]);
+    const [cargandoSugeridos, setCargandoSugeridos] = useState(true);
     const [recommendationTab, setRecommendationTab] = useState<"related" | "bestsellers">("related");
 
     // Estados de Ficha Técnica y Video Reel
@@ -426,15 +170,14 @@ export function ProductPage() {
             .catch(() => setNotFound(true))
             .finally(() => setLoading(false));
 
-        // Cargar productos relacionados
-        getRelatedProducts(productId, 4)
-            .then(setRelatedProducts)
-            .catch((err) => console.error("Error cargando relacionados:", err));
-
-        // Cargar los más vendidos
-        getBestSellers(4)
-            .then(setBestSellers)
-            .catch((err) => console.error("Error cargando más vendidos:", err));
+        // Cargar prendas similares y más vendidas
+        setCargandoSugeridos(true);
+        Promise.all([
+            getRelatedProducts(productId, 4).then(setRelatedProducts),
+            getBestSellers(4).then(setBestSellers),
+        ])
+            .catch((err) => console.error("Error cargando sugerencias:", err))
+            .finally(() => setCargandoSugeridos(false));
 
         // Cargar reseñas
         getReviewsByProduct(productId)
@@ -484,7 +227,7 @@ export function ProductPage() {
         return Number(product.precio);
     }, [product, selectedTalla, selectedColor]);
 
-    if (loading) return <Skeleton />;
+    if (loading) return <SkeletonProducto />;
 
     if (notFound || !product)
         return (
@@ -492,7 +235,7 @@ export function ProductPage() {
                 <span className="text-6xl mb-4">😕</span>
                 <h2 className="text-2xl font-bold text-slate-900 mb-2">Producto no encontrado</h2>
                 <p className="text-slate-500 mb-6">Es posible que haya sido removido o el enlace es incorrecto.</p>
-                <Link to="/catalog" className="px-6 py-3 bg-slate-900 text-white font-semibold rounded-full text-sm">
+                <Link to="/catalog" className="px-6 py-3 bg-slate-900 text-white font-medium text-sm btn-tienda">
                     Ver catálogo
                 </Link>
             </div>
@@ -578,7 +321,7 @@ export function ProductPage() {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
                     {/* ── Imágenes ── */}
                     <div className="space-y-3">
-                        <div className="relative aspect-square rounded-3xl overflow-hidden bg-slate-50 border border-slate-100 flex items-center justify-center">
+                        <div className="relative aspect-[4/5] overflow-hidden bg-[#e9e9e9] flex items-center justify-center">
                             {imagenes.length > 0 ? (
                                 <img
                                     src={imagenes[activeImage] ?? imagenes[0]}
@@ -589,7 +332,7 @@ export function ProductPage() {
                                 <span className="text-8xl select-none">👕</span>
                             )}
                             {tieneDescuento && (
-                                <span className="absolute top-4 left-4 text-xs font-bold px-3 py-1.5 rounded-full bg-rose-500 text-white shadow-sm">
+                                <span className="absolute top-4 left-4 text-xs font-bold px-3 py-1.5 bg-red-600 text-white">
                                     {pctDescuento ? `-${pctDescuento}%` : "Oferta"}
                                 </span>
                             )}
@@ -664,7 +407,7 @@ export function ProductPage() {
                                         <button
                                             key={t.id}
                                             onClick={() => setSelectedTalla(t.id)}
-                                            className={`px-4 py-2 rounded-full text-xs font-semibold border transition-all ${
+                                            className={`px-4 py-2 text-xs font-medium border transition-all ${
                                                 selectedTalla === t.id
                                                     ? "bg-slate-900 text-white border-slate-900 shadow-sm"
                                                     : "bg-white text-slate-700 border-slate-200 hover:border-slate-400"
@@ -693,7 +436,7 @@ export function ProductPage() {
                                                 onClick={() => setSelectedColor(c.id)}
                                                 title={c.nombre}
                                                 style={{ backgroundColor: c.nombre }}
-                                                className={`w-7 h-7 rounded-full transition-all flex items-center justify-center ${
+                                                className={`w-7 h-7 transition-all flex items-center justify-center ${
                                                     active ? "ring-2 ring-offset-2 ring-slate-900 scale-110 shadow-sm" : "border border-slate-200 hover:scale-105"
                                                 }`}
                                             >
@@ -709,7 +452,7 @@ export function ProductPage() {
                         <div className="space-y-2">
                             <label className="text-xs font-bold uppercase tracking-widest text-slate-500">Cantidad</label>
                             <div className="flex items-center gap-3">
-                                <div className="flex items-center border border-slate-200 rounded-full bg-white overflow-hidden shadow-xs">
+                                <div className="flex items-center border border-slate-200 bg-white overflow-hidden btn-tienda">
                                     <button
                                         onClick={() => setCantidad((c) => Math.max(1, c - 1))}
                                         className="w-10 h-10 flex items-center justify-center hover:bg-slate-50 text-slate-600 transition-colors"
@@ -731,7 +474,7 @@ export function ProductPage() {
                         <div className="flex gap-3 pt-2">
                             <button
                                 onClick={handleAddToCart}
-                                className={`flex-1 flex items-center justify-center gap-2.5 py-3.5 rounded-full font-bold text-sm transition-all shadow-md ${
+                                className={`flex-1 flex items-center justify-center gap-2.5 py-3.5 font-medium text-sm transition-all ${
                                     added ? "bg-emerald-600 text-white" : "bg-slate-900 hover:bg-slate-800 text-white"
                                 }`}
                             >
@@ -747,7 +490,7 @@ export function ProductPage() {
                             </button>
                             <button
                                 onClick={() => product && toggleFavorite(product.id)}
-                                className={`w-14 h-14 rounded-full border-2 flex items-center justify-center transition-all hover:scale-105 active:scale-95 ${
+                                className={`w-14 h-14 border-2 flex items-center justify-center transition-all ${
                                     wished
                                         ? "border-rose-300 bg-rose-50 text-rose-500 shadow-sm"
                                         : "border-slate-200 text-slate-400 hover:border-rose-300 hover:text-rose-500"
@@ -779,7 +522,7 @@ export function ProductPage() {
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="group flex items-center justify-center gap-2.5 w-full py-3.5 px-5 rounded-full bg-[#25D366] hover:bg-[#20ba59] text-white font-semibold text-sm transition-all duration-200 shadow-md hover:shadow-lg hover:shadow-emerald-500/25 active:scale-[0.99]"
+                            className="group flex items-center justify-center gap-2.5 w-full py-3.5 px-5 bg-[#25D366] hover:bg-[#20ba59] text-white font-medium text-sm transition-all duration-200 btn-tienda"
                         >
                             <svg
                                 className="w-5 h-5 fill-current shrink-0 transition-transform group-hover:scale-110"
@@ -945,7 +688,7 @@ export function ProductPage() {
                                         {/* Overlay controles estilo TikTok / Reel */}
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/40 pointer-events-none flex flex-col justify-between p-4">
                                             <div className="flex items-center justify-between">
-                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/60 backdrop-blur-md text-[10px] font-bold text-white tracking-wider uppercase border border-white/10">
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-black/60 backdrop-blur-md text-[10px] font-medium text-white tracking-wider uppercase border border-white/10">
                                                     <span className="w-2 h-2 rounded-full bg-rose-500 animate-pulse" />
                                                     Reel de Producto
                                                 </span>
@@ -966,7 +709,7 @@ export function ProductPage() {
                                             <button
                                                 type="button"
                                                 onClick={togglePlayVideo}
-                                                className="w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center transition-all shadow hover:scale-105 active:scale-95"
+                                                className="w-9 h-9 bg-black/70 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center transition-all"
                                                 title={isVideoPlaying ? "Pausar video" : "Reproducir video"}
                                             >
                                                 {isVideoPlaying ? <Pause size={15} /> : <Play size={15} className="ml-0.5" />}
@@ -974,7 +717,7 @@ export function ProductPage() {
                                             <button
                                                 type="button"
                                                 onClick={toggleMuteVideo}
-                                                className="w-9 h-9 rounded-full bg-black/70 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center transition-all shadow hover:scale-105 active:scale-95"
+                                                className="w-9 h-9 bg-black/70 hover:bg-black/90 backdrop-blur-md text-white flex items-center justify-center transition-all"
                                                 title={isVideoMuted ? "Activar audio" : "Silenciar audio"}
                                             >
                                                 {isVideoMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
@@ -992,17 +735,17 @@ export function ProductPage() {
                                             />
                                         )}
                                         <div className="relative z-10 flex items-center justify-between">
-                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[10px] font-bold text-white tracking-wider uppercase border border-white/10">
+                                            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/10 backdrop-blur-md text-[10px] font-medium text-white tracking-wider uppercase border border-white/10">
                                                 <VideoIcon size={12} className="text-rose-400" />
                                                 Reel de Exhibición
                                             </span>
-                                            <span className="text-[10px] text-slate-300 font-mono bg-black/40 px-2 py-0.5 rounded">
+                                            <span className="text-[10px] text-slate-300 font-mono bg-black/40 px-2 py-0.5">
                                                 HD 1080p
                                             </span>
                                         </div>
 
                                         <div className="relative z-10 my-auto text-center py-4">
-                                            <div className="w-14 h-14 rounded-full bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center mx-auto mb-3 shadow-lg group-hover:scale-110 transition-transform">
+                                            <div className="w-14 h-14 bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center mx-auto mb-3 transition-transform">
                                                 <Play size={22} className="text-white ml-1 fill-white" />
                                             </div>
                                             <h4 className="text-sm font-bold text-white mb-1">
@@ -1056,10 +799,6 @@ export function ProductPage() {
                 <div className="mt-20 pt-12 border-t border-slate-200/80">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
                         <div>
-                            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-3 py-1 rounded-full mb-2">
-                                <Star size={13} className="fill-amber-500 text-amber-500" />
-                                Opiniones y Reseñas
-                            </div>
                             <h2 className="text-2xl font-bold text-slate-900">
                                 Valoraciones de nuestros clientes
                             </h2>
@@ -1101,9 +840,9 @@ export function ProductPage() {
                                         <div key={stars} className="flex items-center gap-1.5">
                                             <span className="w-2.5 text-right font-medium">{stars}</span>
                                             <Star size={9} className="fill-amber-400 text-amber-400 shrink-0" />
-                                            <div className="flex-1 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                                            <div className="flex-1 h-1.5 bg-slate-200 overflow-hidden">
                                                 <div
-                                                    className="h-full bg-amber-400 rounded-full transition-all duration-500"
+                                                    className="h-full bg-amber-400 transition-all duration-500"
                                                     style={{ width: `${pct}%` }}
                                                 />
                                             </div>
@@ -1176,7 +915,7 @@ export function ProductPage() {
                                     <button
                                         type="submit"
                                         disabled={submittingReview || !newComment.trim()}
-                                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-semibold text-xs rounded-full transition-all shadow-xs"
+                                        className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-medium text-xs transition-all"
                                     >
                                         <Send size={13} />
                                         {submittingReview ? "Publicando..." : "Publicar opinión"}
@@ -1189,7 +928,7 @@ export function ProductPage() {
                                     </p>
                                     <Link
                                         to={`/login?redirect=/product/${product.id}`}
-                                        className="inline-block text-xs font-bold text-white bg-slate-900 hover:bg-slate-800 px-4 py-2 rounded-full transition-colors"
+                                        className="inline-block text-xs font-medium text-white bg-slate-900 hover:bg-slate-800 px-4 py-2 transition-colors btn-tienda"
                                     >
                                         Iniciar sesión
                                     </Link>
@@ -1274,7 +1013,7 @@ export function ProductPage() {
                                 <div>
                                     <div
                                         ref={reviewsScrollRef}
-                                        className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 pb-3 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-400"
+                                        className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory py-2 pb-3 [&::-webkit-scrollbar]:h-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400"
                                     >
                                         {reviewStats.reviews.map((rev) => (
                                             <div
@@ -1284,7 +1023,7 @@ export function ProductPage() {
                                                 <div>
                                                     <div className="flex items-center justify-between mb-2.5">
                                                         <div className="flex items-center gap-2.5">
-                                                            <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0">
+                                                            <div className="w-8 h-8 bg-slate-100 text-slate-700 font-medium text-xs flex items-center justify-center shrink-0">
                                                                 {rev.cliente?.nombre ? rev.cliente.nombre[0].toUpperCase() : "U"}
                                                             </div>
                                                             <div className="truncate">
@@ -1328,7 +1067,7 @@ export function ProductPage() {
                                 </div>
                             ) : (
                                 /* ── Modo 2: Lista con Scroll Interno Acotado (Nunca desborda la página) ── */
-                                <div className="max-h-[440px] overflow-y-auto space-y-3 pr-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-slate-300 [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
+                                <div className="max-h-[440px] overflow-y-auto space-y-3 pr-2 [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-slate-100 [&::-webkit-scrollbar-thumb]:bg-slate-300 hover:[&::-webkit-scrollbar-thumb]:bg-slate-400">
                                     {reviewStats.reviews.map((rev) => (
                                         <div
                                             key={rev.id}
@@ -1336,7 +1075,7 @@ export function ProductPage() {
                                         >
                                             <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-2.5">
-                                                    <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center">
+                                                    <div className="w-8 h-8 bg-slate-100 text-slate-700 font-medium text-xs flex items-center justify-center">
                                                         {rev.cliente?.nombre ? rev.cliente.nombre[0].toUpperCase() : "U"}
                                                     </div>
                                                     <div>
@@ -1379,52 +1118,46 @@ export function ProductPage() {
                 <div className="mt-20 pt-12 border-t border-slate-200/80">
                     <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
                         <div>
-                            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                                <Sparkles size={13} className="text-amber-500" />
-                                Recomendados para ti
-                            </div>
                             <h2 className="text-2xl font-bold text-slate-900">
                                 Descubre más prendas exclusivas
                             </h2>
                         </div>
 
                         {/* Selector de pestañas: Relacionados vs Más vendidos */}
-                        <div className="flex bg-slate-100 p-1 rounded-full self-start sm:self-auto">
+                        <div className="flex gap-6 self-start sm:self-auto">
                             <button
                                 onClick={() => setRecommendationTab("related")}
-                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                                className={`py-1 text-sm transition-colors ${
                                     recommendationTab === "related"
-                                        ? "bg-white text-slate-900 shadow-xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "font-medium text-slate-900"
+                                        : "text-slate-500 hover:text-slate-900"
                                 }`}
                             >
                                 Prendas similares
-                                {relatedProducts.length > 0 && (
-                                    <span className="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.2 rounded-full">
-                                        {relatedProducts.length}
-                                    </span>
-                                )}
                             </button>
                             <button
                                 onClick={() => setRecommendationTab("bestsellers")}
-                                className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
+                                className={`py-1 text-sm transition-colors ${
                                     recommendationTab === "bestsellers"
-                                        ? "bg-white text-slate-900 shadow-xs"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "font-medium text-slate-900"
+                                        : "text-slate-500 hover:text-slate-900"
                                 }`}
                             >
-                                <Flame size={13} className="text-amber-500" />
-                                Los Más Vendidos
+                                Más vendidos
                             </button>
                         </div>
                     </div>
 
                     {/* Rejilla de productos recomendados */}
-                    {recommendationTab === "related" ? (
+                    {cargandoSugeridos ? (
+                        <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+                            {Array.from({ length: 4 }, (_, i) => <SkeletonCard key={i} />)}
+                        </div>
+                    ) : recommendationTab === "related" ? (
                         relatedProducts.length > 0 ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
                                 {relatedProducts.map((item) => (
-                                    <RecommendationCard key={item.id} item={item} />
+                                    <ProductCard key={item.id} product={item} />
                                 ))}
                             </div>
                         ) : (
@@ -1436,9 +1169,9 @@ export function ProductPage() {
                         )
                     ) : (
                         bestSellers.length > 0 ? (
-                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                            <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
                                 {bestSellers.map((item) => (
-                                    <RecommendationCard key={item.id} item={item} badgeText="🔥 Top Ventas" />
+                                    <ProductCard key={item.id} product={item} />
                                 ))}
                             </div>
                         ) : (

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { PageHeader } from "@/components/shared/PageHeader";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GenericModal, ConfirmModal } from "@/components/shared/GenericModal";
@@ -14,7 +15,7 @@ import { sileo } from "sileo";
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const SkeletonCard = () => (
-    <div className="rounded-lg border border-slate-100 p-4 space-y-3 animate-pulse">
+    <div className="rounded-xl border border-slate-100 p-4 space-y-3 animate-pulse">
         <div className="flex justify-between">
             <div className="h-4 w-16 bg-slate-100 rounded" />
             <div className="h-4 w-20 bg-slate-100 rounded" />
@@ -36,13 +37,13 @@ const OrderCard = ({
     order: LogisticOrder;
     action: React.ReactNode;
 }) => (
-    <div className="group rounded-lg border border-slate-100 bg-white hover:border-slate-200 hover:shadow-sm transition-all p-4 space-y-3">
+    <div className="group rounded-xl border border-slate-100 bg-white hover:border-slate-200 hover:shadow-sm transition-all p-4 space-y-3">
         <div className="flex items-start justify-between gap-2">
             <div>
                 <div className="flex items-center gap-2">
                     <span className="font-mono font-bold text-slate-800 text-sm">#{order.id}</span>
                     {order.estado === "EN_CAMINO" && (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-900 border border-neutral-200">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700 border border-violet-200">
                             <Truck className="w-2.5 h-2.5" /> En camino
                         </span>
                     )}
@@ -120,7 +121,7 @@ const DeliverModal = ({
 
     return (
         <div className="space-y-4 text-sm">
-            <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4">
                 <p className="font-medium text-emerald-800">Pedido <span className="font-mono">#{order.id}</span></p>
                 <p className="text-emerald-700 mt-0.5">{clienteNombre(order)}</p>
                 <p className="text-xs text-emerald-600 mt-1 font-bold">S/ {Number(order.total).toFixed(2)}</p>
@@ -143,7 +144,7 @@ const DeliverModal = ({
                 <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading}>Cancelar</Button>
                 <Button
                     size="sm"
-                   
+                    className="bg-emerald-600 hover:bg-emerald-700"
                     onClick={() => onConfirm({ direccionEnvio: direccion || undefined, fechaEntrega: fecha, observaciones: obs || undefined })}
                     disabled={isLoading}
                 >
@@ -195,29 +196,27 @@ export const LogisticsDashboard = () => {
         <div className="space-y-6 pb-8">
 
             {/* Header */}
-            <div className="erp-page-header">
-                <div>
-                    <h1 className="text-[22px] font-semibold tracking-tight text-foreground">Logística</h1>
-                    <p className="mt-1 text-[13px] text-muted-foreground">Gestiona el despacho y entrega de pedidos pagados.</p>
-                </div>
-            </div>
+            <PageHeader
+                title="Logística"
+                description="Gestiona el despacho y entrega de pedidos pagados."
+            />
 
             {/* Stats */}
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 {[
-                    { label: "Por despachar", value: pending.length,    color: "amber",   bg: "bg-muted",   icon: <Clock className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "En camino",     value: enCamino.length,   color: "violet",  bg: "bg-muted",  icon: <Truck className="w-4 h-4 text-muted-foreground" /> },
-                    { label: "Entregados",    value: entregados.length, color: "emerald", bg: "bg-muted", icon: <PackageCheck className="w-4 h-4 text-muted-foreground" /> },
+                    { label: "Por despachar", value: pending.length,   bg: "bg-amber-50",   icon: <Clock className="w-4 h-4 text-amber-700" /> },
+                    { label: "En camino",     value: enCamino.length,  bg: "bg-violet-50",  icon: <Truck className="w-4 h-4 text-violet-700" /> },
+                    { label: "Entregados",    value: entregados.length,bg: "bg-emerald-50", icon: <PackageCheck className="w-4 h-4 text-emerald-700" /> },
                 ].map(({ label, value, bg, icon }) => (
-                    <Card key={label} className="overflow-hidden">
+                    <Card key={label} className="overflow-hidden py-0">
                         <CardContent className="p-0">
                             <div className="flex items-stretch">
                                 <div className="flex-1 px-5 py-4">
                                     <div className="flex items-center justify-between mb-2">
-                                        <p className="text-xs font-medium text-muted-foreground">{label}</p>
+                                        <p className="text-sm font-medium text-slate-600">{label}</p>
                                         <div className={`w-8 h-8 rounded-lg ${bg} flex items-center justify-center`}>{icon}</div>
                                     </div>
-                                    <p className="mt-0.5 text-[22px] font-semibold tabular-nums text-foreground">{value}</p>
+                                    <p className="text-2xl font-semibold text-slate-800 tabular-nums">{value}</p>
                                 </div>
                             </div>
                         </CardContent>
@@ -226,8 +225,8 @@ export const LogisticsDashboard = () => {
             </div>
 
             {/* Pendientes de despacho */}
-            <Card className="overflow-hidden">
-                <CardHeader className="px-3.5 py-3 border-b">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">Pendientes de Despacho</CardTitle>
@@ -247,7 +246,7 @@ export const LogisticsDashboard = () => {
                         </div>
                     ) : pending.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-14">
-                            <div className="w-14 h-14 rounded-lg bg-amber-50 flex items-center justify-center mb-3">
+                            <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mb-3">
                                 <Package className="w-7 h-7 text-amber-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500">Sin pedidos por despachar</p>
@@ -262,7 +261,7 @@ export const LogisticsDashboard = () => {
                                     action={
                                         <button
                                             onClick={() => setDispatchingId(o.id)}
-                                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-white transition-colors"
+                                            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors"
                                         >
                                             <Truck className="w-3.5 h-3.5" /> Despachar
                                             <ChevronRight className="w-3 h-3" />
@@ -276,8 +275,8 @@ export const LogisticsDashboard = () => {
             </Card>
 
             {/* En tránsito y entregados */}
-            <Card className="overflow-hidden">
-                <CardHeader className="px-3.5 py-3 border-b">
+            <Card className="overflow-hidden py-0 gap-0">
+                <CardHeader className="px-6 py-4 pb-4! border-b border-slate-100 bg-white">
                     <div className="flex items-center justify-between">
                         <div>
                             <CardTitle className="text-lg">En Tránsito y Entregados</CardTitle>
@@ -297,8 +296,8 @@ export const LogisticsDashboard = () => {
                         </div>
                     ) : inTransit.length === 0 ? (
                         <div className="flex flex-col items-center justify-center py-14">
-                            <div className="w-14 h-14 rounded-lg bg-neutral-100 flex items-center justify-center mb-3">
-                                <Truck className="w-7 h-7 text-neutral-300" />
+                            <div className="w-14 h-14 rounded-2xl bg-violet-50 flex items-center justify-center mb-3">
+                                <Truck className="w-7 h-7 text-violet-300" />
                             </div>
                             <p className="text-sm font-semibold text-slate-500">Sin envíos activos</p>
                             <p className="text-xs text-slate-400 mt-1">Los pedidos despachados aparecerán aquí.</p>
@@ -313,7 +312,7 @@ export const LogisticsDashboard = () => {
                                         o.estado === "EN_CAMINO" ? (
                                             <button
                                                 onClick={() => setDeliveringOrder(o)}
-                                                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg text-white transition-colors"
+                                                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition-colors"
                                             >
                                                 <PackageCheck className="w-3.5 h-3.5" /> Entregar
                                             </button>

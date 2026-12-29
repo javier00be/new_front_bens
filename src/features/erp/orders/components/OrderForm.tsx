@@ -1,16 +1,18 @@
 import { useState, useEffect } from "react";
-import { FormSkeleton } from "@/components/ui/skeleton";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { SelectorCrear } from "@/components/shared/SelectorCrear";
 import { PlusCircle, Trash2, ShoppingCart, User, FileText, CreditCard, Package } from "lucide-react";
 import { type CreateOrderDto, type MedioPago, type TipoComprobante } from "../types/orders.type";
 import type { Customer } from "@/features/erp/customers/types/customers.type";
 import type { Product } from "@/features/erp/products/types/Products.type";
-import { getCustomers } from "@/features/erp/customers/services/customers.service";
+import { createCustomer, getCustomers } from "@/features/erp/customers/services/customers.service";
+import { AddCustomerForm } from "@/features/erp/customers/components/AddCustomerForm";
+import { sileo } from "sileo";
 import { getAllProducts } from "@/features/erp/products/services/products.service";
 import { getMediosPago, getTiposComprobante } from "../services/orders.service";
 import { aplicarDescuento, igvIncluido, round2 } from "@/lib/pricing";
@@ -44,8 +46,8 @@ const fmt = (n: number) => `S/ ${n.toFixed(2)}`;
 
 const SectionTitle = ({ icon: Icon, label }: { icon: React.ElementType; label: string }) => (
     <div className="flex items-center gap-2 mb-3">
-        <div className="w-7 h-7 rounded-md bg-neutral-100 flex items-center justify-center shrink-0">
-            <Icon className="w-3.5 h-3.5 text-neutral-900" />
+        <div className="w-7 h-7 rounded-md bg-indigo-50 flex items-center justify-center shrink-0">
+            <Icon className="w-3.5 h-3.5 text-indigo-600" />
         </div>
         <h3 className="text-sm font-semibold text-slate-700">{label}</h3>
         <div className="flex-1 h-px bg-slate-100" />
@@ -61,7 +63,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
     const [loadingData, setLoadingData] = useState(true);
     const [detalles, setDetalles] = useState<OrderDetailForm[]>([]);
 
-    const { register, handleSubmit, setValue, formState: { errors } } = useForm<OrderFormValues>({
+    const { register, control, handleSubmit, setValue, formState: { errors } } = useForm<OrderFormValues>({
         defaultValues: { direccionEnvio: "", fechaEntrega: "", observaciones: "" },
     });
 
@@ -215,7 +217,10 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
     if (loadingData) {
         return (
-            <FormSkeleton />
+            <div className="py-16 flex flex-col items-center gap-3 text-slate-400">
+                <div className="w-8 h-8 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin" />
+                <span className="text-sm">Cargando datos...</span>
+            </div>
         );
     }
 
@@ -225,16 +230,37 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
             {/* CLIENTE */}
             <div>
                 <SectionTitle icon={User} label="Datos del Cliente" />
-                <Label className="text-xs text-slate-600 mb-1.5 block">Cliente <span className="text-rose-500">*</span></Label>
-                <select
-                    className="w-full h-9 rounded-md border border-slate-200 bg-white px-3 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-400"
-                    {...register("clienteId", { required: true, valueAsNumber: true })}
-                >
-                    <option value="">— Seleccionar cliente —</option>
-                    {customers.map(c => (
-                        <option key={c.id} value={c.id}>{c.nombre} {c.apellido} — {c.documento}</option>
-                    ))}
-                </select>
+                <Label htmlFor="pedido-cliente" className="text-xs text-slate-600 mb-1.5 block">Cliente <span className="text-rose-500">*</span></Label>
+                <Controller
+                    name="clienteId"
+                    control={control}
+                    rules={{ required: true }}
+                    render={({ field }) => (
+                        <SelectorCrear
+                            id="pedido-cliente"
+                            value={field.value ? String(field.value) : ""}
+                            onChange={v => field.onChange(Number(v))}
+                            invalido={!!errors.clienteId}
+                            placeholder="Buscar por nombre o documento"
+                            opciones={customers.map(c => ({ value: String(c.id), label: `${c.nombre} ${c.apellido}`, detalle: [c.documento, c.telefono].filter(Boolean).join(" · ") }))}
+                            textoCrear="Nuevo cliente"
+                            descripcionCrear="Al guardar quedará seleccionado en el pedido."
+                            formulario={({ texto, cerrar }) => (
+                                <AddCustomerForm
+                                    textoInicial={texto}
+                                    onCancel={cerrar}
+                                    onSubmit={async dto => {
+                                        const nuevo = await createCustomer(dto);
+                                        setCustomers(prev => [nuevo, ...prev]);
+                                        field.onChange(nuevo.id);
+                                        sileo.success({ title: "Cliente creado", description: "Ya está seleccionado en el pedido." });
+                                        cerrar();
+                                    }}
+                                />
+                            )}
+                        />
+                    )}
+                />
                 {errors.clienteId && <p className="text-xs text-rose-500 mt-1">Selecciona un cliente</p>}
             </div>
 
@@ -306,17 +332,18 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                             <div key={idx} className="rounded-lg border border-slate-100 bg-slate-50 overflow-hidden">
                                 <div className="grid grid-cols-[2fr_1fr_1fr_60px_80px_60px_32px] gap-2 items-center px-2 py-2">
                                     {/* Producto */}
-                                    <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-400"
-                                        value={d.productoId}
-                                        onChange={e => updateLine(idx, "productoId", e.target.value)}
-                                    >
-                                        {products.map(p => <option key={p.id} value={p.id}>{p.nombre}</option>)}
-                                    </select>
+                                    <SelectorCrear
+                                        aria-label={`Producto de la línea ${idx + 1}`}
+                                        className="h-8 px-2 text-xs"
+                                        value={String(d.productoId)}
+                                        onChange={v => updateLine(idx, "productoId", v)}
+                                        placeholder="Producto"
+                                        opciones={products.map(p => ({ value: String(p.id), label: p.nombre, detalle: p.sku }))}
+                                    />
 
                                     {/* Talla */}
                                     <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                         value={d.tallaId ?? ""}
                                         onChange={e => updateLine(idx, "tallaId", e.target.value ? Number(e.target.value) : null)}
                                     >
@@ -326,7 +353,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
                                     {/* Color */}
                                     <select
-                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-neutral-400"
+                                        className="h-8 rounded-md border border-slate-200 bg-white px-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                         value={d.colorId ?? ""}
                                         onChange={e => updateLine(idx, "colorId", e.target.value ? Number(e.target.value) : null)}
                                     >
@@ -336,16 +363,16 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
                                     {/* Cantidad */}
                                     <input type="number" min={1} value={d.cantidad} onChange={e => updateLine(idx, "cantidad", e.target.value)}
-                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-center focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
 
                                     {/* Precio */}
                                     <input type="number" min={0} step={0.01} value={d.precioUnitario} onChange={e => updateLine(idx, "precioUnitario", e.target.value)}
-                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-right focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                                        className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
 
                                     {/* Desc% manual */}
                                     <div className="relative">
                                         <input type="number" min={0} max={100} value={d.descuentoLinea} onChange={e => updateLine(idx, "descuentoLinea", e.target.value)}
-                                            className="h-8 w-full rounded-md border border-slate-200 bg-white pl-2 pr-4 text-xs text-right focus:outline-none focus:ring-2 focus:ring-neutral-400" />
+                                            className="h-8 w-full rounded-md border border-slate-200 bg-white pl-2 pr-4 text-xs text-right focus:outline-none focus:ring-2 focus:ring-indigo-500" />
                                         <span className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[10px] text-slate-400">%</span>
                                     </div>
 
@@ -383,13 +410,13 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                     const c = calcLine(d);
                     return (
                         <div key={`sub-${idx}`} className="flex justify-end text-xs text-slate-500 pr-10 -mt-1">
-                            <span>Línea {idx + 1}: <span className="font-semibold text-neutral-900">{fmt(c.neto)}</span></span>
+                            <span>Línea {idx + 1}: <span className="font-semibold text-indigo-600">{fmt(c.neto)}</span></span>
                         </div>
                     );
                 })}
 
                 <button type="button" onClick={addLine} disabled={products.length === 0}
-                    className="mt-3 flex items-center gap-2 text-sm text-neutral-900 font-medium hover:text-neutral-900 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                    className="mt-3 flex items-center gap-2 text-sm text-indigo-600 font-medium hover:text-indigo-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                     <PlusCircle className="w-4 h-4" /> Agregar producto
                 </button>
 
@@ -402,7 +429,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
 
             {/* TOTALES */}
             {detalles.length > 0 && (
-                <div className="bg-linear-to-br from-neutral-50 to-slate-50 rounded-lg p-4 border border-neutral-200">
+                <div className="bg-linear-to-br from-indigo-50 to-slate-50 rounded-xl p-4 border border-indigo-100">
                     <div className="space-y-1.5 text-sm">
                         {totals.descuento > 0 && (
                             <div className="flex justify-between text-emerald-600">
@@ -410,9 +437,9 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                                 <span className="tabular-nums">− {fmt(totals.descuento)}</span>
                             </div>
                         )}
-                        <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-neutral-200">
+                        <div className="flex justify-between font-bold text-base text-slate-900 pt-2 border-t border-indigo-100">
                             <span>Total</span>
-                            <span className="text-neutral-900 tabular-nums">{fmt(totals.total)}</span>
+                            <span className="text-indigo-700 tabular-nums">{fmt(totals.total)}</span>
                         </div>
                         <p className="text-xs text-slate-500 text-right">Incluye IGV (18%): {fmt(igvIncluido(totals.total))}</p>
                     </div>
@@ -432,7 +459,7 @@ export const OrderForm = ({ onSuccess, onCancel }: OrderFormProps) => {
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting} className="h-9 px-5 text-sm">
                     Cancelar
                 </Button>
-                <Button type="submit" disabled={isSubmitting || detalles.length === 0 || faltaVariante} className="h-9 px-6 text-sm">
+                <Button type="submit" disabled={isSubmitting || detalles.length === 0 || faltaVariante} className="h-9 px-6 text-sm bg-indigo-600 hover:bg-indigo-700">
                     {isSubmitting ? (
                         <span className="flex items-center gap-2">
                             <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
